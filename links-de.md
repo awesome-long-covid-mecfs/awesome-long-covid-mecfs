@@ -479,6 +479,8 @@ Die englische Liste enthält Einträge zu SIBO: **[SIBO (EN)](links-en.md#sibo)*
 
 - **[Rehabilitation bei ME/CFS birgt hohes Verschlechterungsrisiko (Deutsche Gesellschaft für ME/CFS)](https://www.mecfs.de/rehabilitation-bei-me-cfs-birgt-verschlechterungsgefahr/)** — Auswertung von Studien und Betroffenerfahrungen zu „Reha vor Rente“ mit Argumenten, warum bei ME/CFS die Wiederherstellung der Erwerbsfähigkeit fraglich ist und ambulante Versorgung risikoärmer ist. 🤝 [Self-help] 📣 [Advocacy]
 
+- **[Rückmeldung zu medizinischen Gutachten (Selbsthilfegruppe ME/CFS Raum Dresden)](https://sg-me-dd.de/gutachten/Rueckmeldung_EM_Gutachten.pdf)** — Formular der [Selbsthilfegruppe ME/CFS Raum Dresden](https://sg-me-dd.de/) zum strukturierten Festhalten von Auffälligkeiten in medizinischen Gutachten im Verfahren zur Erwerbsminderungsrente; die letzte Seite kann anonym auch an die Gruppe geschickt werden. 🤝 [Self-help]
+
 ### Vorsorge & Vollmachten
 
 - **[Selbstbestimmt – Online-Vorsorgevollmacht](https://www.verbraucherzentrale.de/onlinevorsorgevollmacht-jetzt-kostenlos-erstellen-und-vorsorgen-76131)** — Kostenloses, ohne Anmeldung nutzbares Online-Tool der Verbraucherzentralen, das Schritt für Schritt eine individuelle Vorsorgevollmacht erstellt; die Vorlage basiert auf einem Muster des Bundesministeriums der Justiz und muss ausgedruckt und unterschrieben werden. 🧰 [Tool]
