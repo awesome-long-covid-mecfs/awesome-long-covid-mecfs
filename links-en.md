@@ -179,6 +179,14 @@ Links in other languages: 🇬🇧 **English** · 🇩🇪 [Deutsch](links-de.md
 
 - **[Phoenix Rising Forums](https://forums.phoenixrising.me/)** — Long-standing English-language ME/CFS forum with sections on research, treatments and self-help; it hosts a wide range of patient views and is not a source of medical advice. 🤝 [Self-help]
 
+- **[Miruvor](https://miruvor.health/)** — Platform that matches symptoms against reports from more than 75,000 people with ME/CFS and Long COVID and shows what they say helped or did not; a free account is needed for matching, tracking and questions, and the site states that its content is not medical advice. 🧰 [Tool] 🗂️ [Collection]
+
+- **[AMMES Blogs](https://ammes.org/blogs/)** — Curated directory of ME/CFS blogs from the American ME and CFS Society, grouped into news, advocacy, personal, research, coping and severe ME sections; several linked blogs are marked as no longer updated. 🗂️ [Collection]
+
+- **[ME CFS Blog Roll](https://mecfsblogroll.blogspot.com/)** — Long-running auto-aggregated blogroll tracking several hundred ME/CFS blogs and news feeds; many listed blogs are inactive, and the feed includes unrelated or hijacked content. 🗂️ [Collection] ⚠️ [Outdated]
+
+> ⚠️ Many listed blogs are inactive, and some feeds include unrelated or hijacked content – use with caution.
+
 #### Patient Stories
 
 - **[Unrest](https://www.youtube.com/watch?v=XOpyLTyVxco)** — Documentary film about ME/CFS told from the perspective of patients and researchers. 🎬 [Video]
