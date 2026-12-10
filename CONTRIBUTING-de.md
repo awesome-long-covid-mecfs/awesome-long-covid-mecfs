@@ -15,7 +15,7 @@ Du kennst eine Quelle, die hier fehlt? Es gibt drei Wege, sie uns zu schicken â€
 
 ## Option 1: Per E-Mail (ohne GitHub-Konto)
 
-Schreib an `awesome-long-covid-mecfs[at]sags-per-mail.de` (`[at]` bitte durch `@` ersetzen). Die Adresse ist so geschrieben, damit einfache Spam-Crawler sie nicht absammeln.
+Schreib an `pe44ngedskekdmdq[at]parse.scitor.io` (`[at]` bitte durch `@` ersetzen). Die Adresse ist so geschrieben, damit einfache Spam-Crawler sie nicht absammeln.
 
 Bitte nenne:
 

@@ -15,7 +15,7 @@ Für **Betroffene, Angehörige und Forschende**. Die Liste ist mehrsprachig: Res
 
 **Du kennst eine gute Quelle?** Öffne das Issue [„Link vorschlagen“](https://github.com/awesome-long-covid-mecfs/awesome-long-covid-mecfs/issues/new/choose) oder schreib an:
 
-`awesome-long-covid-mecfs[at]sags-per-mail.de`
+`pe44ngedskekdmdq[at]parse.scitor.io`
 
 (`[at]` durch `@` ersetzen). Details: [Mitmachen](CONTRIBUTING-de.md).
 

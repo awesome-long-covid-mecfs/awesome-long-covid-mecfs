@@ -14,7 +14,7 @@ Found a source that belongs here? There are three ways to send it. Pick the one 
 
 ## Option 1: By email (no GitHub needed)
 
-Write to `awesome-long-covid-mecfs[at]sags-per-mail.de` (replace `[at]` with `@`). This spelling protects the address from simple spam crawlers.
+Write to `pe44ngedskekdmdq[at]parse.scitor.io` (replace `[at]` with `@`). This spelling protects the address from simple spam crawlers.
 
 Please include:
 

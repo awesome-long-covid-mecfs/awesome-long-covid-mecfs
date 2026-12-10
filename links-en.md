@@ -14,7 +14,7 @@ For **patients, carers and researchers**. The list is multilingual: resources ap
 
 **Know a good source?** Open the [“Suggest a link” issue](https://github.com/awesome-long-covid-mecfs/awesome-long-covid-mecfs/issues/new/choose) or email:
 
-`awesome-long-covid-mecfs[at]sags-per-mail.de`
+`pe44ngedskekdmdq[at]parse.scitor.io`
 
 (Replace `[at]` with `@`.) Details: [Contributing](CONTRIBUTING.md).
 

@@ -6,7 +6,7 @@ For **patients, carers and researchers**. This list is multilingual: resources a
 
 **Know a link that belongs here?** Open the [“Suggest a link” issue](https://github.com/awesome-long-covid-mecfs/awesome-long-covid-mecfs/issues/new/choose) or email:
 
-`awesome-long-covid-mecfs[at]sags-per-mail.de`
+`pe44ngedskekdmdq[at]parse.scitor.io`
 
 (Replace `[at]` with `@`.) Details: [Contributing](CONTRIBUTING.md).
 
@@ -56,7 +56,7 @@ If you know GitHub, you can also send a pull request – please follow [CONTRIBU
 
 **Without a GitHub account:** email:
 
-`awesome-long-covid-mecfs[at]sags-per-mail.de`
+`pe44ngedskekdmdq[at]parse.scitor.io`
 
 (Replace `[at]` with `@`.) The address is written this way so simple spam crawlers cannot collect it.
 
