@@ -28,16 +28,16 @@ Bitte nenne:
 
 ## Option 2: GitHub-Issue (mit Konto)
 
-1. Auf der GitHub-Seite **Issues** öffnen.
-2. **New issue** → Vorlage **„Suggest a link"** wählen.
+1. Die [Issues](https://github.com/awesome-long-covid-mecfs/awesome-long-covid-mecfs/issues) öffnen.
+2. Vorlage **„[Suggest a link](https://github.com/awesome-long-covid-mecfs/awesome-long-covid-mecfs/issues/new?template=add-resource.yml)"** wählen.
 3. Felder ausfüllen: Name, Link, Sprache, Kategorie, Quellentyp, kurzer Grund.
 4. Absenden. Ein Mensch prüft den Vorschlag und nimmt ihn bei Passung auf.
 
-Kaputter Link? Vorlage **„Broken link"** verwenden.
+Kaputter Link? Vorlage **„[Broken link](https://github.com/awesome-long-covid-mecfs/awesome-long-covid-mecfs/issues/new?template=broken-link.yml)"** verwenden.
 
 ## Option 3: Pull Request (wenn du GitHub kennst)
 
-1. Repo forken und einen Branch anlegen.
+1. Repo [forken](https://github.com/awesome-long-covid-mecfs/awesome-long-covid-mecfs/fork) und einen Branch anlegen.
 2. Nur **eine Änderung pro Pull Request**.
 3. Eintrag in die passende `links-<sprache>.md` und Kategorie schreiben.
 4. Format: `- **[Name](URL)** — Ein Satz. 📄 [Study]` (Icon + englischer Marker, kein Datum).
