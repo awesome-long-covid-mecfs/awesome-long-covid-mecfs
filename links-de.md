@@ -329,6 +329,8 @@ Die englische Liste enthält Einträge zu SIBO: **[SIBO (EN)](links-en.md#sibo)*
 
 - **[mecfs.dev](https://mecfs.dev/)** — Private, fortlaufend erweiterte Informationssammlung in zwei Teilen: allgemeine Einführung mit Glossar, Leitlinien, Arztlisten, Fachartikeln, Sozialrecht, Podcasts sowie Diagnostik und Therapie; die Autorin übernimmt keine Gewähr für die Inhalte. 🗂️ [Collection]
 
+- **[ME/CFS Community](https://mecfs-community.com/de)** — Kostenlose App für Menschen mit ME/CFS, Long COVID und Angehörige, gebaut von den Brüdern eines Betroffenen: Räume zum Austausch, direktes Postfach, Wissensbereich, Pacing- und Musikübungen sowie Spiele ohne Zeitdruck; ohne Werbung und laut Anbieter ohne Tracking, ab 16 Jahren ([App Store](https://apps.apple.com/de/app/id6824571814), [Google Play](https://play.google.com/store/apps/details?id=de.mecfscommunity.app)). 📱 [App] 🤝 [Self-help]
+
 #### Patientengeschichten
 
 - **[Leben mit ME/CFS](https://www.lebenmitmecfs.de/)** — Persönlicher Blog einer Betroffenen mit fortlaufend erscheinenden Erfahrungsberichten und Alltagstipps zu ME/CFS, Pacing und Energiehaushalt. 💬 [Patient story]
