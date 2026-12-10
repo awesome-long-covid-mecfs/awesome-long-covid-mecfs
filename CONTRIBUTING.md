@@ -27,16 +27,16 @@ Please include:
 
 ## Option 2: GitHub issue (with an account)
 
-1. Open **Issues** on the GitHub page.
-2. **New issue** → choose **“Suggest a link”**.
+1. Open the [issues](https://github.com/awesome-long-covid-mecfs/awesome-long-covid-mecfs/issues).
+2. Choose the **“[Suggest a link](https://github.com/awesome-long-covid-mecfs/awesome-long-covid-mecfs/issues/new?template=add-resource.yml)”** template.
 3. Fill in the fields: name, link, language, category, type of source, short reason.
 4. Submit. A person reviews it and adds it if it fits.
 
-Found a dead link? Use the **“Broken link”** template.
+Found a dead link? Use the **“[Broken link](https://github.com/awesome-long-covid-mecfs/awesome-long-covid-mecfs/issues/new?template=broken-link.yml)”** template.
 
 ## Option 3: Pull request (if you know GitHub)
 
-1. Fork the repo and create a branch.
+1. [Fork the repo](https://github.com/awesome-long-covid-mecfs/awesome-long-covid-mecfs/fork) and create a branch.
 2. Only **one change per pull request**.
 3. Add the entry to the correct `links-<language>.md` and category.
 4. Format: `- **[Name](URL)** — One sentence. 📄 [Study]` (icon + English marker, no date).
