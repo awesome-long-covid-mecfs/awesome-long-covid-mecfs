@@ -332,6 +332,8 @@ Die englische Liste enthält Einträge zu SIBO: **[SIBO (EN)](links-en.md#sibo)*
 
 - **[ME/CFS Community](https://mecfs-community.com/de)** — Kostenlose App für Menschen mit ME/CFS, Long COVID und Angehörige, gebaut von den Brüdern eines Betroffenen: Räume zum Austausch, direktes Postfach, Wissensbereich, Pacing- und Musikübungen sowie Spiele ohne Zeitdruck; ohne Werbung und laut Anbieter ohne Tracking, ab 16 Jahren ([App Store](https://apps.apple.com/de/app/id6824571814), [Google Play](https://play.google.com/store/apps/details?id=de.mecfscommunity.app)). 📱 [App] 🤝 [Self-help]
 
+- **[ME SupportNet](https://me-support.net/)** — App, die Menschen mit ME/CFS und Long COVID mit lokalen Helfenden verbindet, Treffen mit anderen Betroffenen und ME-freundliche Veranstaltungen vermittelt; deutsch und englisch, finanziert über Spenden. 📱 [App] 🤝 [Self-help]
+
 #### Patientengeschichten
 
 - **[Leben mit ME/CFS](https://www.lebenmitmecfs.de/)** — Persönlicher Blog einer Betroffenen mit fortlaufend erscheinenden Erfahrungsberichten und Alltagstipps zu ME/CFS, Pacing und Energiehaushalt. 💬 [Patient story]
