@@ -115,5 +115,6 @@ The plugin `jekyll-relative-links` converts them into website links at build tim
 6. **Return the proposal** – do not change files, commit or push yet.
 7. Incorporate user comments and **wait for “approved” / „freigegeben"**.
 8. Only after approval: write the file, commit and push. For resource link changes (add/remove/replace), add one commit-body line per entry: `- <add|remove|replace> [<category>]: <Name> — <short description> (<URL>)` (for GitHub commit feed `commits/main.atom`). Then briefly report what happened.
+9. **Always rebuild the club website after a resource change:** every change to an entry in `links-de.md`/`links-en.md` (add/remove/replace, category, text, marker) also belongs on `mecfs-paivs-hilfe.de/links`. In the website repo (clone `~/privat/dev/mecfs-und-pavis-hilfe-ev-git/mecfs-und-pavis-hilfe-ev`, remote Forgejo) run `python3 build_links.py --fetch --seed-kurz`, commit the generated pages and CSV rows, push to `main`. The club pulls manually on the server. Only the CSV short texts may need manual polishing afterwards.
 
 In the proposal briefly report: **decision** (include / reject / recommend only), **which files** would be affected, **which checks** were made, **what is uncertain**.
