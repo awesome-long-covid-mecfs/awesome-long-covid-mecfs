@@ -268,7 +268,7 @@ Die englische Liste enthält Einträge zu SIBO: **[SIBO (EN)](links-en.md#sibo)*
 
 ### Symptomtracking
 
-- **[MeinEnergieKompass](https://www.stefan-fischer.net/app)** — Kostenlose, werbefreie Pacing-App für ME/CFS, Post-COVID, Post-Vac und Fibromyalgie; Energie, Symptome und Aktivitäten lassen sich erfassen, Verläufe als PDF exportieren, alle Daten bleiben lokal auf dem Gerät. 📱 [App]
+- **[MeinEnergieKompass](https://www.meinenergiekompass.de)** — Kostenlose, werbefreie Pacing-App (Android) für ME/CFS, Post-COVID, Post-Vac und Fibromyalgie; eigene Kategorien, Symptome und Aktivitäten auf einer Skala, optional Ruhepuls, HRV und Schlaf über Google Health Connect, Verläufe zur Mustererkennung; alle Daten bleiben lokal auf dem Gerät. 📱 [App]
 
 - **[blue-ME Pacing & Symptomtagebuch](https://www.blue-me.de/pacing-app-symptom-tagebuch-fuer-me-cfs-post-covid-post-vac-fibromyalgie/)** — App für ME/CFS, Post-COVID, Post-VAC und Fibromyalgie mit Pacing-Timer, Symptom- und Aktivitätstagebuch, Trendanalysen und PDF-Bericht; nach 14 Tagen kostenpflichtig. 📱 [App] 💰 [Commercial] 🆓 [Partly free]
 
@@ -279,6 +279,7 @@ Die englische Liste enthält Einträge zu SIBO: **[SIBO (EN)](links-en.md#sibo)*
 - **[Elara Health](https://www.elara-health.de/de)** — App zur Erfassung von Energie, Symptomen, Aktivitäten, Ernährung und Stuhlgang mit Auswertungen und exportierbarem Arztbericht; die Basisversion ist derzeit kostenlos und werbefrei. 📱 [App] 💰 [Commercial] 🆓 [Partly free]
 
 - **[Guava](https://guavahealth.com/)** — Persönliche Gesundheits-App zum Erfassen von Symptomen, Medikamenten, Laborergebnissen und Arztnotizen mit Auswertungen, druckbarer Vorbereitung für Arztbesuche und frei anpassbaren eigenen Tracking-Parametern; Medikamentenerinnerungen, Zugriff für Angehörige sowie die Einbindung von Smartwatches und weiteren Geräten werden unterstützt; laut Anbieter in über 20 Sprachen nutzbar, darunter Deutsch, und im Web sowie für iOS und Android verfügbar; die Website selbst ist englischsprachig. Kostenloses Basisangebot und kostenpflichtige Zusatzfunktionen. 📱 [App] 🆓 [Partly free]
+- **[ME/CFS-Tagebuch](https://mecfs-tagebuch.de/)** — Kostenloses Web-Tagebuch von Betroffenen für Betroffene, das Energie, Schlaf, Brain Fog, PEM, Medikamente und Notizen per Schieberegler erfasst; 28-Tage-Verlauf, Durchschnittswerte und CSV-Export für Arzt- und Gutachtentermine, ohne Werbetracking, Konto auch pseudonym, Open Source und selbst hostbar. 🧰 [Tool]
 
 ### Sonstiges
 
@@ -364,6 +365,8 @@ Die englische Liste enthält Einträge zu SIBO: **[SIBO (EN)](links-en.md#sibo)*
 - **[ME Kollektiv](https://mekollektiv.com/)** — Sammlung von Ressourcen zu ME/CFS; der verlinkte [Google-Drive-Ordner](https://drive.google.com/drive/folders/1sXfcYVY4e8y213ELYC3nqr9OJj4J5n0D) bündelt eine Studiensammlung, Informationen und Leitlinien. 🗂️ [Collection]
 
 - **[Post-Vac-Syndrom Deutschland e. V.](https://postvac.org/ueber-uns/)** — Von Betroffenen gegründeter, wissenschaftlich orientierter Verein zu Post-Vac, der das Forum weiterführt und auch Post-COVID und ME/CFS einbezieht; mit [Forum](https://postvac.org/community/) und [Ärzte-Verzeichnis](https://postvac.org/aerzte-verzeichnis/). 🤝 [Self-help] 📣 [Advocacy]
+
+- **[ME/CFS Kompass](https://mecfskompass.com/)** — Patientengeführtes, soziokratisch organisiertes Projekt in Deutschland, Österreich und der Schweiz, das Beratungs- und Unterstützungsangebote, Versorgungsnetzwerke und digitale Selbstorganisationsstrukturen aufbaut; Hilfeanfragen sind unabhängig davon möglich, ob man selbst mitarbeiten kann, und die Finanzierung soll ohne Pharma und öffentliche Fördergeber erfolgen. 🤝 [Self-help]
 
 ### Social Media
 
@@ -452,6 +455,7 @@ Die englische Liste enthält Einträge zu SIBO: **[SIBO (EN)](links-en.md#sibo)*
 - **[GdB bei ME/CFS und Long Covid (BeHome Care)](https://behome-care.de/ratgeber/gdb-me-cfs-long-covid)** — Kurzratgeber zu GdB, Merkzeichen und Gutachtengespräch mit konkreten Formulierungshilfen zur Belastungsintoleranz bei ME/CFS. 💰 [Commercial]
 
 - **[Handreichung für die Begutachtung von ME/CFS-Betroffenen (Selbsthilfe Freiburg)](https://mecfs-freiburg.de/documents/Handreichung%20f%C3%BCr%20die%20Begutachtung%20von%20MECFS-Betroffenen%20-%20MECFS-Selbsthilfe%20Freiburg%20Stand%20Nov%2024.pdf)** — Vierseitiges PDF zur Vorbereitung auf Gutachtertermine mit Entlastungsmöglichkeiten, Hinweisen zur verzögerten Belastungsreaktion und zur Erhebung schlechter Tage. 🤝 [Self-help]
+- **[Sulaya](https://sulaya.de/)** — Web-App, die aus Alltagsschilderungen von Menschen mit Long COVID, ME/CFS oder POTS Texte in der Sprache der Versorgungsämter für den GdB-Antrag formuliert; mit Befund-Upload, PDF für 12 Lebensbereiche und amtlichem Formular für Niedersachsen, während der geschlossenen Beta kostenlos; die App betont, Formulierungshilfe und keine Rechtsberatung zu sein. 🧰 [Tool] 💰 [Commercial]
 
 ### Teilhabe & Assistenz
 
