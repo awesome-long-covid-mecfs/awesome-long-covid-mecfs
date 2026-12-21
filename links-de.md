@@ -293,6 +293,8 @@ Die englische Liste enthält Einträge zu SIBO: **[SIBO (EN)](links-en.md#sibo)*
 
 - **[Hilfsmittelliste (ME Kollektiv)](https://mekollektiv.com/ressourcen/)** — Liste mit Ideen für Hilfsmittel, die den Alltag bei ME erleichtern können. 🗂️ [Collection]
 
+- **[Garmin-Uhren: Pacing-Funktionen und Herzsensor (ME/CFS & PAIVS Hilfe)](https://mecfs-paivs-hilfe.de/garminuhren)** — Filterbare Übersicht von 97 Garmin-Modellen mit den Pacing-Funktionen auf Watchface, in der Aktivität und im Datenfeld, ergänzt um Herzsensor-Generation, HFV-Status, Body Battery, Erscheinungsjahr, Preise und eine eigene Empfehlung in Sternen; Grundlage ist die Gerätetabelle des Garmin-Pacing-Projekts. 🧰 [Tool] 🗂️ [Collection]
+
 ## Selbsthilfe-Netzwerke
 
 - **[INSEA aktiv](https://www.insea-aktiv.de/)** — Kostenlose, bundesweite Selbstmanagementkurse für Menschen mit chronischen Erkrankungen und Angehörige, auch online und telefonisch; die Kurse sind peer-geführt und geben keine krankheitsspezifischen Behandlungsempfehlungen. 🤝 [Self-help]
