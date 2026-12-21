@@ -378,7 +378,7 @@ Die englische Liste enthält Einträge zu SIBO: **[SIBO (EN)](links-en.md#sibo)*
 
 #### Chatgruppen
 
-- **[Gruppenfinder (ME/CFS & PAIVS Hilfe e.V.)](https://mecfs-paivs-hilfe.de/gruppenfinder.html)** — Verzeichnis von Chatgruppen des Vereins für Betroffene von ME/CFS und PAIVS über WhatsApp und Signal. 🤝 [Self-help] 🗂️ [Collection]
+- **[Gruppenfinder (ME/CFS & PAIVS Hilfe e.V.)](https://mecfs-paivs-hilfe.de/gruppenfinder)** — Verzeichnis von Chatgruppen des Vereins für Betroffene von ME/CFS und PAIVS über WhatsApp und Signal. 🤝 [Self-help] 🗂️ [Collection]
 
 - **[ME-Einstiegshilfe (WhatsApp-Gruppe)](https://chat.whatsapp.com/JXnpUMGb41j90GEjrvgp04)** — WhatsApp-Gruppe zur Einstiegshilfe für ME-Betroffene; der Einladungslink kann ablaufen, aktualisierte Links stehen im Abschnitt „WhatsApp Kanal“ der [Einstiegshilfe zu ME](https://drive.google.com/file/d/1-v31dBmNwWReSdm3D_89cEQbphj87UlA/view?usp=drive_link). 🤝 [Self-help]
 
