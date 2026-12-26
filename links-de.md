@@ -336,6 +336,8 @@ Die englische Liste enthält Einträge zu SIBO: **[SIBO (EN)](links-en.md#sibo)*
 
 - **[ME SupportNet](https://me-support.net/)** — App, die Menschen mit ME/CFS und Long COVID mit lokalen Helfenden verbindet, Treffen mit anderen Betroffenen und ME-freundliche Veranstaltungen vermittelt; deutsch und englisch, finanziert über Spenden. 📱 [App] 🤝 [Self-help]
 
+- **[Tanjas Pacing Blog](https://pacing-mecfs.de/)** — Persönlicher Blog einer Betroffenen zu ME/CFS mit Beiträgen aus dem Alltag sowie zu Pacing, PEM, Crash und Versorgung, darunter der kostenlos herunterladbare [Spickzettel für überfordernde Momente (Word-Dokument)](https://pacing-mecfs.de/content/files/2026/12/Spickzettel-f--r---berfordernde-Momente-1.docx). 💬 [Patient story] 🗂️ [Collection]
+
 #### Patientengeschichten
 
 - **[Leben mit ME/CFS](https://www.lebenmitmecfs.de/)** — Persönlicher Blog einer Betroffenen mit fortlaufend erscheinenden Erfahrungsberichten und Alltagstipps zu ME/CFS, Pacing und Energiehaushalt. 💬 [Patient story]
