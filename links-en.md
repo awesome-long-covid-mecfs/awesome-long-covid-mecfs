@@ -155,6 +155,8 @@ Links in other languages: 🇬🇧 **English** · 🇩🇪 [Deutsch](links-de.md
 
 - **[Guava](https://guavahealth.com/)** — Personal health tracker for symptoms, medications, lab results and medical records, with insights and printable visit summaries; free to join, available for iOS and Android. 📱 [App] 🆓 [Partly free]
 
+- **[TriLog](https://trilog.app/)** — iPhone app for logging energy, mood, symptoms, activities and notes on one timeline alongside sleep, weather and Apple Health data, stored on-device with optional iCloud backup and no account; free for 30 days, then a paid subscription ([App Store](https://apps.apple.com/us/app/trilog/id6754526159)). 📱 [App] 💰 [Commercial]
+
 - **[Visible](https://www.makevisible.com/)** — Pacing app and wearable for energy-limiting conditions such as Long COVID and ME/CFS; symptom tracking in the free app, wearable and membership are paid. 📱 [App] 🆓 [Partly free]
 
 ### Nutrition & Intolerances
