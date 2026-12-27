@@ -4,6 +4,8 @@ description: Curated links and resources on Long COVID, ME/CFS, POTS, MCAS, hEDS
 layout: default
 permalink: /
 nav_order: 1
+locale: en-GB
+lang: en
 ---
 
 # Awesome Long COVID & ME/CFS Resources – English

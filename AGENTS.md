@@ -88,7 +88,7 @@ Use only for `⚠️ [Outdated]` or sources with justified concerns (e.g. no lon
 - **Intro of the language files:** Every `links-<language>.md` starts after the front matter with the title `Awesome Long COVID & ME/CFS Resources – <Language>`, two short paragraphs, the hint for submitting links, the ⚠️ and the ℹ️ notice. Then comes the language bar, then the table of contents. There are no language-specific README instructions any more.
 - **Changes in all languages:** If the intro is changed, the same change belongs in every `links-<language>.md` – translated, but with the same structure and the same links. `README.md` remains the only README and links only to the lists in its table.
 
-- New language: agree with the user first, then create `links-<lang>.md`. Then update **all** places: the table in `README.md`, the intro, the language bar and the page titles in all `links-*.md` files, and the language list in the issue form. Otherwise orphaned links appear.
+- New language: agree with the user first, then create `links-<lang>.md`. Then update **all** places: the table in `README.md`, the intro, the language bar and the page titles in all `links-*.md` files, the language list in the issue form, and the `hreflang` links in `_includes/head_custom.html`. Otherwise orphaned links appear.
 - Website language navigation runs through the page titles of the files with front matter (currently `links-en.md` as the home page and `links-de.md`); `nav_exclude` keeps meta pages out of the sidebar. English always comes first, then German, then further languages.
 
 **Language codes / Sprachcodes (standard for all multilingual parts):**

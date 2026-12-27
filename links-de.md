@@ -3,7 +3,7 @@ title: 🇩🇪 Links (DE)
 description: Kuratierte Links und Ressourcen zu Long COVID / Post-COVID, ME/CFS, POTS, MCAS, hEDS, Fibromyalgie, SIBO, Dysautonomie und weiteren post-viralen Erkrankungen – mit Fokus auf Fatigue, PEM und Symptommanagement.
 layout: default
 nav_order: 2
-locale: de_DE
+locale: de-DE
 lang: de
 ---
 

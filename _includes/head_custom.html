@@ -1,4 +1,5 @@
-{% if page.path == 'links-en.md' or page.path == 'links-de.md' %}
+{% comment %}Bei neuer Sprache: weitere hreflang-Zeile ergaenzen (siehe AGENTS.md Abschnitt 6).{% endcomment %}
+{% if page.path contains 'links-' %}
   <link rel="alternate" hreflang="en" href="https://awesome-long-covid-mecfs.github.io/awesome-long-covid-mecfs/" />
   <link rel="alternate" hreflang="de" href="https://awesome-long-covid-mecfs.github.io/awesome-long-covid-mecfs/links-de.html" />
   <link rel="alternate" hreflang="x-default" href="https://awesome-long-covid-mecfs.github.io/awesome-long-covid-mecfs/" />

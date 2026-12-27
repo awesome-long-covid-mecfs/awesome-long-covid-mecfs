@@ -4,7 +4,8 @@ layout: default
 nav_order: 8
 nav_exclude: true
 sitemap: false
-locale: de_DE
+locale: de-DE
+lang: de
 ---
 
 🇬🇧 [English](CONTRIBUTING.md) · 🇩🇪 **Deutsch**
