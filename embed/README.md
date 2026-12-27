@@ -60,6 +60,9 @@ All options are set as `data-*` attributes on the `<script>` tag (or on the targ
 | `data-lang-switch` | `true` | Language switcher (the two lists contain **different** resources, not translations) |
 | `data-expand-controls` | `true` | “Expand all / Collapse all” |
 | `data-detail-mode` | `full` | `full` (default: always full descriptions), `auto` (short while searching/filtering or in narrow containers), `short` (first sentence only) |
+| `data-kurz-url` / `data-kurz-format` | – / `json` | Optional CORS-enabled URL with hand-written short texts (JSON `{url: text}` or CSV `URL,Titel,Kurztext,Status` with `Status=von-hand`), applied by entry URL |
+| `data-text-toggle` | `false` | Opt-in button to switch between full and short descriptions |
+| `data-theme-toggle` | `false` | Opt-in button to cycle through `auto/light/dark/superdark` |
 | `data-text-toggle` | `false` | Show a button to toggle between full and short text descriptions |
 | `data-theme-toggle` | `false` | Show a button to toggle between display modes (auto/light/dark/superdark) |
 | `data-kurz-url` | – | URL to a file with manual short texts (JSON: `{url: kurztext}` or CSV) |
@@ -78,7 +81,7 @@ All options are set as `data-*` attributes on the `<script>` tag (or on the targ
 
 The easiest way is the [configurator](index.html): try colors, radius and font with a live preview (including presets “Standard”, “Warm”, “Blue”, “Green”) and copy the generated `<style>` snippet. Custom preview colors are scoped to the chosen theme so `dark` and `auto` keep their dark tokens intact.
 
-`embed.js` injects its base styles at the very beginning of `<head>`, so host-page rules on the container or `.al-root` win at equal specificity. In dark mode (`data-theme="dark"` or `auto` with a dark system), `--al-bg` automatically becomes `--al-surface` so text stays readable even on a light host page; scope custom color overrides to the light theme or supply dark values:
+`embed.js` injects its base styles at the very beginning of `<head>`, so host-page rules on the container or `.al-root` win at equal specificity. In dark modes (`dark`, `superdark`, or `auto` with a dark system), `--al-bg` automatically becomes `--al-surface` so text stays readable even on a light host page; scope custom color overrides to the light theme or supply dark values:
 
 ```html
 <style>
@@ -159,7 +162,7 @@ The short texts are loaded together with the resource list and applied to matchi
 ## Loading performance & freshness
 
 - Default source `raw.githubusercontent.com`: `Access-Control-Allow-Origin: *`, HTTP cache `max-age=300`, ETag and gzip (`links-de.md`: 71 KB → ~24 KB transferred).
-- Only **three** small files are requested initially (`links-<lang>.md`, `MARKERS.md` ~2.6 KB, `embed/languages.json` ~200 B). The other language is loaded on demand when switched.
+- Only **three** small files are requested initially (`links-<lang>.md`, `MARKERS.md` ~2.6 KB, `embed/languages.json` ~200 B); the optional `data-kurz-url` file is added only when configured (must be CORS-enabled). The other language is loaded on demand when switched.
 - `localStorage` cache (5 minutes by default) with **stale-while-revalidate**: cached content renders immediately, background refresh updates it if stale. On network failure the cached version stays visible.
 - `data-source` can point to a CDN such as jsDelivr (`cache-control: public, max-age=604800, s-maxage=43200`).
 
@@ -197,7 +200,7 @@ node tests/parity.test.js
 node tests/configurator.test.js
 ```
 
-Unit tests cover the parser, URLs, config normalization, format diagnostics, MARKERS/CSS parity and snippet sanitization with offline fixtures. The optional `tests/browser.test.js` checks cache refresh, search, filter reset, language switching and XSS safety over Chrome DevTools Protocol (requires a local server rooted at `embed/` and Chrome with `--remote-debugging-port=9222`).
+Unit tests cover the parser, URLs, config normalization, format diagnostics, MARKERS/CSS parity, CSV short-text parsing and theme-aware snippet sanitization with offline fixtures. The optional `tests/browser.test.js` checks cache refresh, search, filter reset, language switching, dark/superdark themes, manual short texts and XSS safety over Chrome DevTools Protocol (requires a local server rooted at `embed/` and Chrome with `--remote-debugging-port=9222`).
 
 ## Licence & notice
 

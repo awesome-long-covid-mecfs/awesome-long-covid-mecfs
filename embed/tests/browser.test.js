@@ -219,6 +219,30 @@ async function main() {
     assert.ok(kurzText.includes('Handgepflegte Kurzfassung'), 'Manuelle Kurzfassung nicht angewendet: ' + kurzText);
     await evalJS(`document.getElementById('kurz-test')._awesomeList.destroy(); document.getElementById('kurz-test').remove();`);
 
+    // Review #6: ungültiges data-lang fällt auf die erste Manifest-Sprache zurück
+    await navigate('/index.html');
+    await evalJS(`(()=>{
+      const s=document.createElement('script');
+      s.setAttribute('data-lang','zz'); s.setAttribute('data-cache-ttl','0');
+      const h=document.createElement('div'); h.id='zz-test'; document.body.append(h);
+      h._inst=AwesomeList.create(h, AwesomeList.readConfig(s, null));
+    })()`);
+    let zz = null;
+    for (let t = 0; t < 12; t++) {
+      zz = await evalJS(`(()=>{
+        const h=document.getElementById('zz-test');
+        return {lang:h.getAttribute('lang'), entries:h.querySelectorAll('li.al-entry').length,
+          disclaimer:!!h.querySelector('.al-callout--warn'), langbar:h.querySelectorAll('.al-langbar > *').length};
+      })()`);
+      if (zz.entries === deList.totalEntries) break;
+      await wait(500);
+    }
+    assert.equal(zz.lang, 'de');
+    assert.equal(zz.entries, deList.totalEntries);
+    assert.ok(zz.disclaimer, 'Hinweis fehlt nach Sprach-Fallback');
+    assert.equal(zz.langbar, 2);
+    await evalJS(`document.getElementById('zz-test')._inst.destroy(); document.getElementById('zz-test').remove();`);
+
     await send('Emulation.setEmulatedMedia', { features: [] });
 
     assert.deepEqual(errors, [], 'Browser-Konsolenfehler: ' + errors.join('; '));

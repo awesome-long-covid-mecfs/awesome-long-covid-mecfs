@@ -19,7 +19,9 @@
     accent:'--al-accent','accent-soft':'--al-accent-soft'
   };
 
-  function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+  function esc(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
   function attrName(k) { return 'data-' + k.replace(/[A-Z]/g, function (c) { return '-' + c.toLowerCase(); }); }
 
   function sanitizeColor(k, v) {
@@ -59,12 +61,14 @@
     }
     return out;
   }
-  function derivedColors(colors) {
+  /** Themenabhängige Abgeleitete: im Dunkeln Hover aufhellen, Akzentfläche dunkel halten. */
+  function derivedColors(colors, theme) {
     var out = {};
     if (colors.link && colors.link !== DEFAULTS.link) {
-      out['link-hover'] = shade(colors.link, 0.8);
+      var dark = theme === 'dark' || theme === 'superdark';
+      out['link-hover'] = dark ? tint(colors.link, 0.25) : shade(colors.link, 0.8);
       out['accent'] = colors.link;
-      out['accent-soft'] = tint(colors.link, 0.12);
+      out['accent-soft'] = dark ? shade(colors.link, 0.3) : tint(colors.link, 0.12);
     }
     return out;
   }
@@ -73,19 +77,48 @@
     Object.keys(colors || {}).forEach(function (k) { out[k] = sanitizeValue(k, colors[k]); });
     return out;
   }
+  function declarations(colors, derived, theme) {
+    var lines = [];
+    Object.keys(VAR_MAP).forEach(function (k) {
+      var v = Object.prototype.hasOwnProperty.call(derived, k) ? derived[k] : colors[k];
+      if (!v || v === DEFAULTS[k]) return;
+      if (theme === 'dark' || theme === 'superdark') {
+        // Helle Vollflächen-/Text-Defaults dürfen dunkle Themes nicht überschreiben
+        if (k === 'surface' || k === 'surface-alt' || k === 'text' || k === 'muted' || k === 'border') return;
+      }
+      lines.push('      ' + VAR_MAP[k] + ': ' + v + ';');
+    });
+    return lines;
+  }
+  /** Scope-Regeln für Vorschau (#preview) oder Snippet (#awesome-list) */
+  function themeCss(scope, colors, theme) {
+    colors = sanitizeColorMap(colors);
+    theme = theme || 'light';
+    function block(selector, decls) { return selector + ' {\n' + decls.join('\n') + '\n}\n'; }
+    if (theme === 'light') {
+      var light = declarations(colors, derivedColors(colors, 'light'), 'light');
+      return light.length ? block(scope + '[data-al-theme="light"]', light) : '';
+    }
+    if (theme === 'dark' || theme === 'superdark') {
+      var dark = declarations(colors, derivedColors(colors, theme), theme);
+      return dark.length ? block(scope + '[data-al-theme="' + theme + '"]', dark) : '';
+    }
+    // auto: helle und dunkle Systemeinstellung getrennt
+    var l = declarations(colors, derivedColors(colors, 'light'), 'light');
+    var d = declarations(colors, derivedColors(colors, 'dark'), 'dark');
+    var out = '';
+    if (l.length) out += '@media (prefers-color-scheme: light) {\n' + block(scope + '[data-al-theme="auto"]', l) + '}\n';
+    if (d.length) out += '@media (prefers-color-scheme: dark) {\n' + block(scope + '[data-al-theme="auto"]', d) + '}\n';
+    return out;
+  }
   function buildSnippet(cfg, colors, url, manifestLanguages) {
     colors = sanitizeColorMap(colors);
     var lines = [];
-    var derived = derivedColors(colors);
-    var css = [];
-    Object.keys(VAR_MAP).forEach(function (k) {
-      var v = Object.prototype.hasOwnProperty.call(derived, k) ? derived[k] : colors[k];
-      if (v && v !== DEFAULTS[k]) css.push('      ' + VAR_MAP[k] + ': ' + v + ';');
-    });
-    if (css.length) {
-      lines.push('<style>', '  #awesome-list {');
-      lines.push.apply(lines, css);
-      lines.push('  }', '</' + 'style>');
+    var css = themeCss('#awesome-list', colors, cfg.theme);
+    if (css) {
+      lines.push('<style>');
+      lines.push(css.replace(/\n$/, '').split('\n').map(function (l) { return '  ' + l; }).join('\n'));
+      lines.push('</' + 'style>');
     }
     lines.push('<div id="awesome-list"></div>');
     lines.push('<script src="' + esc(url) + '"', '        data-target="#awesome-list"');
@@ -106,6 +139,7 @@
   return {
     DEFAULTS: DEFAULTS, VAR_MAP: VAR_MAP, SAFE_COLOR_KEYS: SAFE_COLOR_KEYS,
     esc: esc, attrName: attrName, sanitizeColor: sanitizeColor, sanitizeValue: sanitizeValue,
-    shade: shade, tint: tint, derivedColors: derivedColors, sanitizeColorMap: sanitizeColorMap, buildSnippet: buildSnippet
+    shade: shade, tint: tint, derivedColors: derivedColors, sanitizeColorMap: sanitizeColorMap,
+    themeCss: themeCss, buildSnippet: buildSnippet
   };
 });

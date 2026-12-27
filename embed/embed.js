@@ -24,7 +24,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
   var CACHE_VERSION = 'v1';
   var SOURCE_REPO = 'awesome-long-covid-mecfs/awesome-long-covid-mecfs';
   var SOURCE_BRANCH = 'main';
@@ -90,6 +90,7 @@
       sourceIntro: 'Gepflegt wird die Liste im Projekt',
       license: 'Inhalt unter CC BY-SA 4.0',
       source: 'Quelle auf GitHub',
+      upstreamSite: 'Zur Website der Liste',
       contact: 'Du kennst eine gute Quelle?',
       contactAction: 'Tipp per E-Mail senden',
       langHint: 'Ressourcen in anderen Ländern/Sprachen',
@@ -137,6 +138,7 @@
       sourceIntro: 'Curated in the project',
       license: 'Content licensed under CC BY-SA 4.0',
       source: 'Source on GitHub',
+      upstreamSite: 'Open upstream website',
       contact: 'Know a good source?',
       contactAction: 'Send a tip by email',
       langHint: 'Resources in other countries/languages',
@@ -235,7 +237,7 @@
     '.al-root a:focus-visible,.al-root button:focus-visible,.al-root input:focus-visible,.al-root select:focus-visible,.al-root summary:focus-visible{',
     '  outline:2px solid var(--al-link);outline-offset:2px;border-radius:4px',
     '}',
-    '.al-root .al-title{font-size:clamp(1.55rem,3.5cqi,2.1rem);line-height:1.25;margin:0 0 .6rem;color:var(--al-text)}',
+    '.al-root .al-title{font-size:1.8rem;font-size:clamp(1.55rem,3.5cqi,2.1rem);line-height:1.25;margin:0 0 .6rem;color:var(--al-text)}',
     '.al-root h2{font-size:1.35rem;line-height:1.3;margin:0}',
     '.al-root h3{font-size:1.08rem;line-height:1.35;margin:0}',
     '.al-root h4{font-size:.98rem;line-height:1.35;margin:0}',
@@ -483,7 +485,9 @@
         var icon = cells[1], en = cells[2].replace(/^`|`$/g, ''), de = cells[3];
         if (!/^\[.+\]$/.test(en)) return;
         var key = en.slice(1, -1);
-        byKey[key] = { key: key, icon: icon, en: en, de: de, meaningEn: cells[4], meaningDe: cells[5] };
+        var fallbackDe = {};
+        FALLBACK_MARKERS.forEach(function (f) { fallbackDe[f[1]] = f[4]; });
+        byKey[key] = { key: key, icon: icon, en: en, de: de, meaningEn: cells[4], meaningDe: cells[5] || fallbackDe[key] || '' };
         order.push(key);
       });
     }
@@ -690,11 +694,19 @@
 
   function sourceKey(cfg) {
     var files = Object.keys(cfg.files || {}).sort().map(function (k) { return k + '=' + cfg.files[k]; }).join(',');
-    return sourceBase(cfg) + '|' + files + '|manifest=' + (cfg.languagesUrl || cfg.languagesFile);
+    return sourceBase(cfg) + '|' + files + '|manifest=' + (cfg.languagesUrl || cfg.languagesFile) + '|kurz=' + (cfg.kurzUrl || '') + ':' + (cfg.kurzFormat || '');
   }
 
   function manifestUrl(cfg) {
     return cfg.languagesUrl || (sourceBase(cfg) + '/embed/' + String(cfg.languagesFile || 'languages.json').replace(/^\/+/, ''));
+  }
+
+  function normalizeLocale(value, fallback) {
+    try {
+      var list = Intl.getCanonicalLocales(String(value || '').trim().replace(/_/g, '-'));
+      if (list.length) return list[0];
+    } catch (e) { /* ungültige Locale -> Fallback */ }
+    return fallback;
   }
 
   /** languages.json -> [{code,label,file,locale,flag}] (ungültige Einträge werden ignoriert) */
@@ -712,7 +724,7 @@
           code: code,
           label: String(item.label || code.toUpperCase()),
           file: String(item.file || ('links-' + code + '.md')),
-          locale: item.locale ? String(item.locale) : code,
+          locale: normalizeLocale(item.locale, code),
           flag: item.flag ? String(item.flag) : ''
         });
       });
@@ -784,15 +796,17 @@
       fetchText(markersUrl, cfg.timeout, cfg.cacheTtl === 0).catch(function () { return ''; }),
       loadManifest(cfg, force),
       // NEU: Kurzfassungs-Daten laden (optional)
-      cfg.kurzUrl ? loadKurzData(cfg.kurzUrl, cfg.kurzFormat, cfg.timeout).catch(function () { return {}; }) : Promise.resolve({})
+      cfg.kurzUrl ? loadKurzData(cfg.kurzUrl, cfg.kurzFormat, cfg.timeout, cfg.cacheTtl === 0).catch(function () { return {}; }) : Promise.resolve({})
     ]).then(function (pre) {
       var manifest = pre[1];
       var kurzData = pre[2] || {};
-      var entry = manifest && manifest.find(function (m) { return m.code === lang; });
-      var file = (cfg.files && cfg.files[lang]) || (entry && entry.file) || ('links-' + lang + '.md');
+      var availableCodes = manifest ? manifest.map(function (m) { return m.code; }) : cfg.languageList.map(function (l) { return l.code; });
+      var effectiveLang = availableCodes.indexOf(lang) >= 0 ? lang : availableCodes[0];
+      var entry = manifest && manifest.find(function (m) { return m.code === effectiveLang; });
+      var file = (cfg.files && cfg.files[effectiveLang]) || (entry && entry.file) || ('links-' + effectiveLang + '.md');
       var baseUrl = base + '/' + file.replace(/^\/+/, '');
       return fetchText(baseUrl, cfg.timeout, cfg.cacheTtl === 0).then(function (listText) {
-        return { listText: listText, markerText: pre[0], manifest: manifest, entry: entry, kurzData: kurzData };
+        return { listText: listText, markerText: pre[0], manifest: manifest, entry: entry, kurzData: kurzData, lang: effectiveLang };
       });
     }).then(function (r) {
       var markerData = parseMarkers(r.markerText);
@@ -805,13 +819,14 @@
       // NEU: Kurzfassungen aus externer Datei auf Einträge anwenden
       if (r.kurzData && Object.keys(r.kurzData).length) {
         list.entries.forEach(function (e) {
-          if (r.kurzData[e.url]) {
+          if (Object.prototype.hasOwnProperty.call(r.kurzData, e.url) && typeof r.kurzData[e.url] === 'string') {
             e.short = r.kurzData[e.url];
           }
         });
       }
       var data = {
-        lang: lang,
+        lang: r.lang,
+        requestedLang: lang,
         fetchedAt: Date.now(),
         repoUrl: 'https://github.com/' + cfg.repo,
         blobBase: 'https://github.com/' + cfg.repo + '/blob/' + cfg.branch + '/',
@@ -835,8 +850,8 @@
   }
 
   // NEU: Kurzfassungs-Daten laden (JSON oder CSV)
-  function loadKurzData(url, format, timeout) {
-    return fetchText(url, timeout, false).then(function (text) {
+  function loadKurzData(url, format, timeout, noCache) {
+    return fetchText(url, timeout, noCache).then(function (text) {
       if (format === 'csv') {
         return parseKurzCsv(text);
       }
@@ -965,8 +980,6 @@
       search: '',
       marker: '',
       detailMode: cfg.detailMode === 'full' || cfg.detailMode === 'short' ? cfg.detailMode : 'auto',
-      detailUserOverridden: false,
-      revalidateTimer: null
     };
     var ui = {};
     container.classList.add('al-root');
@@ -992,7 +1005,7 @@
       reload: function () { startLoad(true); },
       destroy: function () {
         clearTimeout(resizeTimer);
-        clearTimeout(state.revalidateTimer);
+        clearTimeout(state.searchDebounce);
         window.removeEventListener('resize', onResize);
         window.removeEventListener('hashchange', openFromHash);
         container.textContent = '';
@@ -1109,7 +1122,7 @@
           el('p', { text: t('errorHint') }),
           el('a', {
             href: UPSTREAM_SITE + 'links-' + state.lang + '.html',
-            text: t('source'), rel: 'noopener noreferrer', target: '_blank',
+            text: t('upstreamSite'), rel: 'noopener noreferrer', target: '_blank',
             class: 'al-error-link'
           }),
           el('br'),
@@ -1136,7 +1149,8 @@
     function refresh(force) {
       loadLanguage(state.lang, state.cfg, force)
         .then(function (data) {
-          if (state.lang !== data.lang) return;
+          // Veralteten Request nach Sprachwechsel ignorieren; Manifest-Fallback in applyData übernehmen
+          if (data.requestedLang !== state.lang) return;
           state.refreshError = false;
           applyData(data);
         })
@@ -1168,8 +1182,11 @@
 
     function restoreUiState(saved) {
       if (!saved) return;
+      clearTimeout(state.searchDebounce);
+      state.search = saved.searchValue;
       if (ui.searchInput) {
         ui.searchInput.value = saved.searchValue;
+        if (saved.focus === 'search') ui.searchInput.focus();
         if (saved.selection && document.activeElement === ui.searchInput) {
           try { ui.searchInput.setSelectionRange(saved.selection[0], saved.selection[1]); } catch (e) { /* input type=search */ }
         }
@@ -1197,6 +1214,7 @@
       var saved = (state.data && !state.skipRestoreOnce) ? captureUiState() : null;
       state.skipRestoreOnce = false;
       state.data = data;
+      if (data.lang !== state.lang) { state.lang = data.lang; container.setAttribute('lang', data.lang); }
       if (state.cfg.strict && data.list.issues && data.list.issues.length && typeof console !== 'undefined' && console.warn) {
         console.warn('[AwesomeList] Ungestützte Markdown-Zeilen (' + data.lang + '):', data.list.issues);
       }
@@ -1319,11 +1337,10 @@
           type: 'search', class: 'al-search', placeholder: t('search'),
           'aria-label': t('searchLabel'), value: state.search
         });
-        var debounce;
         search.addEventListener('input', function () {
-          clearTimeout(debounce);
+          clearTimeout(state.searchDebounce);
           var val = search.value;
-          debounce = setTimeout(function () { state.search = val.trim(); applyFilters(); }, 100);
+          state.searchDebounce = setTimeout(function () { state.search = val.trim(); applyFilters(); }, 100);
         });
         ui.toolbar.append(search);
         ui.searchInput = search;
@@ -1348,10 +1365,9 @@
           class: 'al-btn al-text-toggle',
           type: 'button',
           'aria-label': t('textToggleLabel'),
-          'aria-pressed': state.detailMode === 'short' ? 'true' : 'false',
+          'aria-pressed': useShortDescription() ? 'true' : 'false',
           onClick: function () {
-            state.detailMode = state.detailMode === 'short' ? 'full' : 'short';
-            state.detailUserOverridden = true;
+            state.detailMode = useShortDescription() ? 'full' : 'short';
             updateDescriptionMode();
             textBtn.setAttribute('aria-pressed', state.detailMode === 'short' ? 'true' : 'false');
             textBtn.querySelector('.tt-label').textContent = state.detailMode === 'short' ? t('textFull') : t('textShort');
@@ -1359,7 +1375,7 @@
         });
         textBtn.append(
           el('span', { class: 'tt-icon', text: '📖', 'aria-hidden': 'true' }),
-          el('span', { class: 'tt-label', text: state.detailMode === 'short' ? t('textFull') : t('textShort') })
+          el('span', { class: 'tt-label', text: useShortDescription() ? t('textFull') : t('textShort') })
         );
         ui.toolbar.append(textBtn);
       }

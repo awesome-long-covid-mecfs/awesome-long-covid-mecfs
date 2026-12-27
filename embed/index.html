@@ -76,7 +76,7 @@
           <input type="text" id="cfg-footer" value="Provided by your association">
         </label>
         <label class="field"><span>Theme</span>
-          <select id="cfg-theme"><option value="light">Light (default)</option><option value="dark">Dark</option><option value="auto">Automatic (system)</option></select>
+          <select id="cfg-theme"><option value="light">Light (default)</option><option value="dark">Dark</option><option value="superdark">Superdark</option><option value="auto">Automatic (system)</option></select>
         </label>
         <label class="field"><span>Widget heading level</span>
           <select id="cfg-headingLevel"><option value="1">H1 (standalone)</option><option value="2">H2 (under your own H1)</option><option value="3">H3</option></select>
@@ -91,6 +91,8 @@
           <label><input type="checkbox" id="cfg-expandControls" checked> Expand / collapse all</label>
           <label><input type="checkbox" id="cfg-hideTitle"> Hide widget heading</label>
           <label><input type="checkbox" id="cfg-showDisclaimer" checked> Show ⚠️ notice</label>
+          <label><input type="checkbox" id="cfg-textToggle"> Text mode toggle (opt-in)</label>
+          <label><input type="checkbox" id="cfg-themeToggle"> Display mode toggle (opt-in)</label>
         </div>
         <label class="field"><span>Text length</span>
           <select id="cfg-detailMode">
@@ -160,6 +162,12 @@
           <label class="field"><span>Cache TTL (seconds, 0 = always fresh)</span>
             <input type="text" id="cfg-cacheTtl" value="300">
           </label>
+          <label class="field"><span>Manual short texts URL (data-kurz-url, optional)</span>
+            <input type="text" id="cfg-kurzUrl" placeholder="https://…/kurz.json">
+          </label>
+          <label class="field"><span>Short texts format</span>
+            <select id="cfg-kurzFormat"><option value="json">JSON</option><option value="csv">CSV (URL,Titel,Kurztext,Status)</option></select>
+          </label>
           <label class="field"><span>Format diagnostics (data-strict)</span>
             <select id="cfg-strict"><option value="false">Off</option><option value="true">On (console warnings)</option></select>
           </label>
@@ -184,8 +192,8 @@
 <script>
 (function () {
   var C = window.AwesomeListConfigurator;
-  var keys = ['lang','title','intro','email','footer','theme','headingLevel','detailMode','repo','branch','languages','languagesUrl','source','cacheTtl','strict'];
-  var checks = ['search','filter','toc','langSwitch','expandControls','hideTitle','showDisclaimer'];
+  var keys = ['lang','title','intro','email','footer','theme','headingLevel','detailMode','repo','branch','languages','languagesUrl','kurzUrl','kurzFormat','source','cacheTtl','strict'];
+  var checks = ['search','filter','toc','langSwitch','expandControls','hideTitle','showDisclaimer','textToggle','themeToggle'];
   var colorKeys = C.SAFE_COLOR_KEYS.concat(['radius','font']);
   var DEFAULTS = C.DEFAULTS;
   var PRESETS = {
@@ -269,7 +277,7 @@
     document.getElementById('snippet').textContent = C.buildSnippet(cfg, colors, url, manifestLanguages);
 
     var host = document.getElementById('preview');
-    // Keine Inline-Variablen auf #preview: die würden data-al-theme="dark"/auto ueberschreiben.
+    // Keine Inline-Variablen auf #preview: die würden data-al-theme="dark"/auto/superdark ueberschreiben.
     Object.keys(C.VAR_MAP).forEach(function (k) { host.style.removeProperty(C.VAR_MAP[k]); });
     var style = document.getElementById('al-config-colors');
     if (!style) {
@@ -277,27 +285,7 @@
       style.id = 'al-config-colors';
       document.head.append(style);
     }
-    // Nur tatsaechlich geaenderte Farben als Scope-Regel; abhaengig vom gewaehlten Theme
-    var decls = [];
-    var derived = C.derivedColors(colors);
-    Object.keys(C.VAR_MAP).forEach(function (k) {
-      var v = Object.prototype.hasOwnProperty.call(derived, k) ? derived[k] : colors[k];
-      if (v && v !== DEFAULTS[k] && !(cfg.theme === 'dark' && k === 'accent-soft')) {
-        decls.push('      ' + C.VAR_MAP[k] + ': ' + v + ';');
-      }
-    });
-    var rules = '';
-    if (decls.length) {
-      var body = decls.join('\n');
-      if (cfg.theme === 'light') {
-        rules = '#preview .al-root[data-al-theme="light"] {\n' + body + '\n}\n';
-      } else if (cfg.theme === 'dark') {
-        rules = '#preview .al-root[data-al-theme="dark"] {\n' + body + '\n}\n';
-      } else {
-        rules = '@media (prefers-color-scheme: light) {\n#preview .al-root[data-al-theme="auto"] {\n' + body + '\n}\n}\n';
-      }
-    }
-    style.textContent = rules;
+    style.textContent = C.themeCss('#preview', colors, cfg.theme);
     if (host._awesomeList) host._awesomeList.destroy();
     host.textContent = '';
     var fake = document.createElement('script');

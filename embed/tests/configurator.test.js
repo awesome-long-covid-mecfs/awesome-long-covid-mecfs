@@ -42,11 +42,24 @@ assert.ok(snippet.includes('src="https://example.org/embed.js"'));
 
 // Attribut-Escaping
 const escaped = C.buildSnippet({ title: 'A "quote" & <tag>' }, {}, 'https://example.org/embed.js', '');
-assert.ok(escaped.includes('data-title="A &quot;quote&quot; &amp; &lt;tag>"'));
+assert.ok(escaped.includes('data-title="A &quot;quote&quot; &amp; &lt;tag&gt;"'));
 assert.ok(!escaped.includes('<tag>'));
 
 // Manifest-Standardwert wird nicht ins Snippet geschrieben
 const withManifest = C.buildSnippet({ lang: 'en', languages: 'de:🇩🇪 Deutsch|en:🇬🇧 English' }, {}, 'https://example.org/embed.js', 'de:🇩🇪 Deutsch|en:🇬🇧 English');
 assert.ok(!withManifest.includes('data-languages='));
+
+// Review #1/#2: Snippet und Derived-Colors sind themengescoped
+assert.ok(snippet.includes('#awesome-list[data-al-theme="light"]'), 'Snippet nicht auf light gescoped');
+const darkDerived = C.derivedColors({ link: '#216b54' }, 'dark');
+assert.equal(darkDerived['link-hover'], C.tint('#216b54', 0.25));
+assert.equal(darkDerived['accent-soft'], C.shade('#216b54', 0.3));
+const darkSnippet = C.buildSnippet({ theme: 'dark', title: 'Helpful Links' }, { link: '#216b54', surface: '#fffdf8' }, 'https://example.org/embed.js', '');
+assert.ok(darkSnippet.includes('#awesome-list[data-al-theme="dark"]'));
+assert.ok(!darkSnippet.includes('--al-surface: #fffdf8'), 'Helle Fläche überschreibt Dark');
+assert.ok(darkSnippet.includes('--al-link-hover: ' + darkDerived['link-hover']));
+const autoSnippet = C.buildSnippet({ theme: 'auto' }, { link: '#216b54' }, 'https://example.org/embed.js', '');
+assert.ok(autoSnippet.includes('prefers-color-scheme: light'));
+assert.ok(autoSnippet.includes('prefers-color-scheme: dark'));
 
 console.log('Konfigurator-Tests bestanden.');

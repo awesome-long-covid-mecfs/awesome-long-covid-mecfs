@@ -134,4 +134,18 @@ const kurz = AL.parseKurzCsv('URL,Titel,Kurztext,Status\n' +
   'https://example.org/b,B,Nicht manuell,automatisch\n');
 assert.deepEqual(kurz, { 'https://example.org/a': 'Ein Text mit Komma, und Anführungszeichen "X"' });
 
+// Review #5: deutsche Marker-Bedeutungen aus Fallback verfügbar
+const parsedMarkers = AL.parseMarkers('| Icon | Marker (EN) | Deutsch | Meaning |\n| --- | --- | --- | --- |\n| 🏛️ | `[Authority]` | Behörde | Official body |');
+assert.equal(parsedMarkers.byKey.Authority.meaningDe, 'Offizielle Stelle (z. B. RKI, WHO, NIH)');
+
+// Review #4: ungültige Locale im Manifest fällt auf Sprachcode zurück
+const locales = AL.parseManifest(JSON.stringify([
+  { code: 'de', label: 'Deutsch', locale: 'de_DE' },
+  { code: 'en', label: 'English', locale: 'NOT_A_LOCALE!!!' },
+  { code: 'fr', label: 'Français', locale: 'fr-CH' }
+]));
+assert.equal(locales[0].locale, 'de-DE');
+assert.equal(locales[1].locale, 'en');
+assert.equal(locales[2].locale, 'fr-CH');
+
 console.log('Alle Parser-Tests bestanden (' + parsed.totalEntries + ' Einträge, ' + markerData.order.length + ' Marker).');
