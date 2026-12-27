@@ -1,0 +1,4 @@
+[
+  { "code": "de", "label": "Deutsch", "file": "links-de.md", "locale": "de-DE", "flag": "🇩🇪" },
+  { "code": "en", "label": "English", "file": "links-en.md", "locale": "en-GB", "flag": "🇬🇧" }
+]

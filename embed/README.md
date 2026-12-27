@@ -40,8 +40,9 @@ All options are set as `data-*` attributes on the `<script>` tag (or on the targ
 |---|---|---|
 | `data-target` | – | CSS selector of the container; empty → insert before the script tag |
 | `data-lang` | `de` | **Start language** (must be listed in `data-languages`, e.g. `en`) |
-| `data-languages` | `de:🇩🇪 Deutsch\|en:🇬🇧 English` | Available languages as `Code:Label`, separated by `\|`; drives the language switcher. Add `\|fr:🇫🇷 Français` for a new language (requires `links-fr.md` in the repo) |
-| `data-files-<code>` | `links-<code>.md` | Override the filename for a language, e.g. `data-files-fr="links-fr.md"` |
+| `data-languages` | from [`languages.json`](languages.json) (fallback `de:🇩🇪 Deutsch\|en:🇬🇧 English`) | Override the available languages as `Code:Label`, separated by `\|` |
+| `data-files-<code>` | from [`languages.json`](languages.json) (`links-<code>.md`) | Override the filename for a language, e.g. `data-files-fr="links-fr.md"` |
+| `data-languages-url` | `<repo>/embed/languages.json` | Direct URL to the language manifest (for custom hosting) |
 | `data-repo` | `awesome-long-covid-mecfs/awesome-long-covid-mecfs` | GitHub repository for the data source |
 | `data-branch` | `main` | Branch |
 | `data-source` | empty | Override the base URL, e.g. `https://cdn.jsdelivr.net/gh/awesome-long-covid-mecfs/awesome-long-covid-mecfs@main` |
@@ -67,7 +68,7 @@ All options are set as `data-*` attributes on the `<script>` tag (or on the targ
 
 **Always included (cannot be disabled):** attribution to the GitHub project, the CC BY-SA 4.0 notice and the text markers next to the icons (accessibility, from `MARKERS.md`). The ⚠️ notice is on by default and can be turned off via `data-show-disclaimer="false"`.
 
-**Additional languages:** the language list is controlled by `data-languages`, the start language by `data-lang`. If UI strings (search, filter, etc.) are not translated for a new language, German is used as fallback. Override UI strings via `window.AwesomeListConfig = { i18n: { fr: { search: 'Rechercher …' } } }` without editing `embed.js`.
+**Language codes & manifest:** Filenames and attributes use lowercase two-letter **ISO 639-1 language codes** (`de`, `en`, `fr`), never country codes (`DE`, `AT`, `GB`). Regional variants belong only in `locale` front matter as BCP 47 with a hyphen (`de-DE`, `en-GB`). [`languages.json`](languages.json) in `embed/` is the single source of truth for the widget (`{ code, label, file, locale, flag }` per language) – fetched together with `MARKERS.md`, cached, with `data-languages` as fallback if unreachable. Adding a language therefore means: create `links-<lang>.md` + one entry in `languages.json` (and update the manual site pages listed in `AGENTS.md`); the widget's language switcher and file mapping follow automatically. `data-lang` sets the start language. If UI strings (search, filter, etc.) are not translated for a new language, German is used as fallback; override them via `window.AwesomeListConfig = { i18n: { fr: { search: 'Rechercher …' } } }` without editing `embed.js`.
 
 ## Design customization
 

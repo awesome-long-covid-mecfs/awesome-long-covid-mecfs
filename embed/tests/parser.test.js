@@ -104,4 +104,17 @@ assert.equal(bad.issues.length, 2);
 assert.equal(bad.issues[0].reason, 'Heading deeper than ####');
 assert.equal(bad.issues[1].reason, 'Entry format not recognized');
 
+// Sprach-Manifest (languages.json)
+const manifest = AL.parseManifest(JSON.stringify([
+  { code: 'de', label: 'Deutsch', file: 'links-de.md', locale: 'de-DE', flag: '🇩🇪' },
+  { code: 'en', label: 'English', file: 'links-en.md', locale: 'en-GB', flag: '🇬🇧' },
+  { code: 'de', label: 'Duplikat' },
+  { code: 'INVALID', label: 'Ungültig' }
+]));
+assert.equal(manifest.length, 2);
+assert.equal(manifest[0].file, 'links-de.md');
+assert.equal(manifest[1].locale, 'en-GB');
+assert.equal(AL.parseManifest('not json'), null);
+assert.equal(AL.parseManifest('[]'), null);
+
 console.log('Alle Parser-Tests bestanden (' + parsed.totalEntries + ' Einträge, ' + markerData.order.length + ' Marker).');

@@ -33,7 +33,9 @@
 
   var DEFAULTS = {
     lang: 'de',                 // Startsprache (in languages enthalten)
-    languages: 'de:🇩🇪 Deutsch|en:🇬🇧 English', // Code:Label, getrennt mit |
+    languages: 'de:🇩🇪 Deutsch|en:🇬🇧 English', // Fallback, falls kein Manifest erreichbar ist
+    languagesFile: 'languages.json',     // Manifest im Repo unter embed/
+    languagesUrl: '',                    // optionaler direkter URL-Override für das Manifest
     repo: SOURCE_REPO,
     branch: SOURCE_BRANCH,
     source: '',                 // Basis-URL; leer => raw.githubusercontent.com/<repo>/<branch>
@@ -601,8 +603,9 @@
 
   /* ------------------------------- Datenladen & Cache ------------------------------- */
 
-  var MEM = {};      // geladene Daten pro Quelle/Sprache/Dateien
-  var INFLIGHT = {}; // laufende Netzwerkrequests zum Deduplizieren
+  var MEM = {};          // geladene Daten pro Quelle/Sprache/Dateien
+  var INFLIGHT = {};     // laufende Netzwerkrequests zum Deduplizieren
+  var MANIFEST_MEM = {}; // Sprach-Manifest pro Quelle
   var INSTANCE_COUNTER = 0;
 
   /** 'de:🇩🇪 Deutsch|en:🇬🇧 English' -> [{code:'de',label:'🇩🇪 Deutsch'}, ...] */
@@ -639,7 +642,49 @@
 
   function sourceKey(cfg) {
     var files = Object.keys(cfg.files || {}).sort().map(function (k) { return k + '=' + cfg.files[k]; }).join(',');
-    return sourceBase(cfg) + '|' + files;
+    return sourceBase(cfg) + '|' + files + '|manifest=' + (cfg.languagesUrl || cfg.languagesFile);
+  }
+
+  function manifestUrl(cfg) {
+    return cfg.languagesUrl || (sourceBase(cfg) + '/embed/' + String(cfg.languagesFile || 'languages.json').replace(/^\/+/, ''));
+  }
+
+  /** languages.json -> [{code,label,file,locale,flag}] (ungültige Einträge werden ignoriert) */
+  function parseManifest(text) {
+    try {
+      var arr = JSON.parse(text);
+      if (!Array.isArray(arr)) return null;
+      var out = [], seen = {};
+      arr.forEach(function (item) {
+        if (!item || typeof item !== 'object') return;
+        var code = String(item.code || '').trim().toLowerCase();
+        if (!/^[a-z]{2,3}$/.test(code) || seen[code]) return;
+        seen[code] = true;
+        out.push({
+          code: code,
+          label: String(item.label || code.toUpperCase()),
+          file: String(item.file || ('links-' + code + '.md')),
+          locale: item.locale ? String(item.locale) : code,
+          flag: item.flag ? String(item.flag) : ''
+        });
+      });
+      return out.length ? out : null;
+    } catch (e) { return null; }
+  }
+
+  function loadManifest(cfg, force) {
+    var key = sourceKey(cfg);
+    if (!force && MANIFEST_MEM[key]) return Promise.resolve(MANIFEST_MEM[key]);
+    return fetchText(manifestUrl(cfg), cfg.timeout, cfg.cacheTtl === 0)
+      .then(function (text) {
+        var parsed = parseManifest(text);
+        MANIFEST_MEM[key] = parsed;
+        return parsed;
+      })
+      .catch(function () {
+        MANIFEST_MEM[key] = null;
+        return null;
+      });
   }
 
   function memKey(lang, cfg) { return sourceKey(cfg) + ':' + lang; }
@@ -683,17 +728,24 @@
     if (!force && MEM[key]) return Promise.resolve(MEM[key]);
     if (INFLIGHT[key]) return INFLIGHT[key];
 
-    var file = cfg.files[lang] || ('links-' + lang + '.md');
-    var baseUrl = base + '/' + file.replace(/^\/+/, '');
     var markersUrl = base + '/' + cfg.files.markers.replace(/^\/+/, '');
     var previous = getCached(lang, cfg);
 
+    // Manifest laden (tiny, cached) -> Dateiname und Sprachliste aus einer Quelle
     var promise = Promise.all([
-      fetchText(baseUrl, cfg.timeout, cfg.cacheTtl === 0),
-      fetchText(markersUrl, cfg.timeout, cfg.cacheTtl === 0)
-    ]).then(function (results) {
-      var markerData = parseMarkers(results[1]);
-      var list = parseMarkdown(results[0], markerData);
+      fetchText(markersUrl, cfg.timeout, cfg.cacheTtl === 0),
+      loadManifest(cfg, force)
+    ]).then(function (pre) {
+      var manifest = pre[1];
+      var entry = manifest && manifest.find(function (m) { return m.code === lang; });
+      var file = (cfg.files && cfg.files[lang]) || (entry && entry.file) || ('links-' + lang + '.md');
+      var baseUrl = base + '/' + file.replace(/^\/+/, '');
+      return fetchText(baseUrl, cfg.timeout, cfg.cacheTtl === 0).then(function (listText) {
+        return { listText: listText, markerText: pre[0], manifest: manifest };
+      });
+    }).then(function (r) {
+      var markerData = parseMarkers(r.markerText);
+      var list = parseMarkdown(r.listText, markerData);
       // Sicherheitsnetz: bei Formatänderung im Repo keine leere oder drastisch kleinere Liste ausliefern
       if (!list.totalEntries) throw new Error('Keine Einträge in ' + baseUrl);
       if (previous && previous.list && list.totalEntries < previous.list.totalEntries * 0.4) {
@@ -706,6 +758,7 @@
         repoUrl: 'https://github.com/' + cfg.repo,
         blobBase: 'https://github.com/' + cfg.repo + '/blob/' + cfg.branch + '/',
         markers: markerData,
+        manifest: r.manifest,
         list: list
       };
       MEM[key] = data;
@@ -782,6 +835,7 @@
         }
       }
     });
+    cfg.languagesExplicit = cfg.languages !== DEFAULTS.languages;
     return normalizeConfig(cfg);
   }
 
@@ -845,6 +899,16 @@
     };
     container._awesomeList = instance;
     return instance;
+
+    function languageEntries() {
+      if (state.cfg.languagesExplicit) return state.cfg.languageList;
+      if (state.data && state.data.manifest) {
+        return state.data.manifest.map(function (m) {
+          return { code: m.code, label: (m.flag ? m.flag + ' ' : '') + m.label };
+        });
+      }
+      return state.cfg.languageList;
+    }
 
     function t(key) { return i18n(state.lang)[key] || I18N.de[key]; }
     function plural(n, one, many) { return n === 1 ? one : many; }
@@ -1033,12 +1097,13 @@
       }
 
       // Sprachwahl: Listen mit unterschiedlichen Inhalten, untereinander
-      if (state.cfg.langSwitch && state.cfg.languageList.length > 1) {
+      var entries = languageEntries();
+      if (state.cfg.langSwitch && entries.length > 1) {
         var wrap = el('div', { class: 'al-lang-switch' });
         var hintLevel = Math.min(4, titleLevel + 1);
         wrap.append(el('h' + hintLevel, { class: 'al-lang-hint', text: t('langHint') }));
         var bar = el('div', { class: 'al-langbar', role: 'group', 'aria-label': t('langHint') });
-        state.cfg.languageList.forEach(function (entry) {
+        entries.forEach(function (entry) {
           if (entry.code === state.lang) {
             bar.append(el('span', { class: 'al-lang-current', 'ariaCurrent': 'true', text: entry.label }));
           } else {
@@ -1368,7 +1433,7 @@
 
     function switchLanguage(lang) {
       if (lang === state.lang) return;
-      if (state.cfg.languageList.map(function (l) { return l.code; }).indexOf(lang) < 0) return;
+      if (languageEntries().map(function (l) { return l.code; }).indexOf(lang) < 0) return;
       state.lang = lang;
       state.search = '';
       state.marker = '';
@@ -1418,6 +1483,7 @@
     readConfig: readConfig,
     normalizeConfig: normalizeConfig,
     parseLanguages: parseLanguages,
+    parseManifest: parseManifest,
     normalizeConfig: normalizeConfig,
     parseMarkers: parseMarkers,
     parseMarkdown: parseMarkdown,

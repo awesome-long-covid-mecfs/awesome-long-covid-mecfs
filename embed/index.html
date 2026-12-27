@@ -148,8 +148,11 @@
           <label class="field"><span>Branch</span>
             <input type="text" id="cfg-branch" value="main">
           </label>
-          <label class="field"><span>Available languages (Code:Label|…)</span>
+          <label class="field"><span>Available languages (override of languages.json; Code:Label|…)</span>
             <input type="text" id="cfg-languages" value="de:🇩🇪 Deutsch|en:🇬🇧 English">
+          </label>
+          <label class="field"><span>Language manifest URL (optional)</span>
+            <input type="text" id="cfg-languagesUrl" placeholder="Default: <repo>/embed/languages.json">
           </label>
           <label class="field"><span>Base URL override (optional, e.g. jsDelivr)</span>
             <input type="text" id="cfg-source" placeholder="https://cdn.jsdelivr.net/gh/…@main">
@@ -179,7 +182,7 @@
 <script src="embed.js" data-al-manual defer></script>
 <script>
 (function () {
-  var keys = ['lang','title','intro','email','footer','theme','headingLevel','detailMode','repo','branch','languages','source','cacheTtl','strict'];
+  var keys = ['lang','title','intro','email','footer','theme','headingLevel','detailMode','repo','branch','languages','languagesUrl','source','cacheTtl','strict'];
   var checks = ['search','filter','toc','langSwitch','expandControls','hideTitle','showDisclaimer'];
   var colorKeys = ['link','surface','surface-alt','text','muted','border','radius','font'];
   var DEFAULTS = {

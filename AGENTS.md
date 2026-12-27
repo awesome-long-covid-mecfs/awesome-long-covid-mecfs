@@ -91,6 +91,13 @@ Use only for `⚠️ [Outdated]` or sources with justified concerns (e.g. no lon
 - New language: agree with the user first, then create `links-<lang>.md`. Then update **all** places: the table in `README.md`, the intro, the language bar and the page titles in all `links-*.md` files, and the language list in the issue form. Otherwise orphaned links appear.
 - Website language navigation runs through the page titles of the files with front matter (currently `links-en.md` as the home page and `links-de.md`); `nav_exclude` keeps meta pages out of the sidebar. English always comes first, then German, then further languages.
 
+**Language codes / Sprachcodes (standard for all multilingual parts):**
+
+- Use **lowercase two-letter ISO 639-1 language codes** in filenames and attributes: `links-de.md`, `links-en.md`, `lang: de`, `data-lang="de"`. **Never country codes** (`DE`, `AT`, `GB`, `US`) in filenames or language attributes.
+- Regional variants belong **only** in `locale` front matter as BCP 47 with a hyphen (`de-DE`, `en-GB`), not in filenames.
+- `embed/languages.json` is the **single source of truth for the embeddable widget**: `{ code, label, file, locale, flag }` per language. A new language needs `links-<lang>.md` plus one entry there (and the manual pages listed above); the embed module then picks up the language, label and file automatically.
+- Documentation in `embed/` (configurator, README, quick guide) is **English**; the widget itself supports all listed languages.
+
 ## 7. Protected areas – never change without explicit instruction
 
 - `README.md`: sections "Important"/"Wichtig" (disclaimer), "Legende"

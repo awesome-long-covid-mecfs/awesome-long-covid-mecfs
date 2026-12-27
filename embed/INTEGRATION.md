@@ -42,7 +42,7 @@ That's it. Changes in the GitHub list appear automatically; updates to `embed.js
 | What? | How? |
 |---|---|
 | **Start language** | `data-lang="de"` for the German list (default in the widget: `de`; both lists contain different sources) |
-| **Language switcher** | `data-languages="de:🇩🇪 Deutsch\|en:🇬🇧 English"`; hide with `data-lang-switch="false"` |
+| **Language switcher** | Driven by the repository's `embed/languages.json` (language codes `de`, `en`, …); optionally override with `data-languages="de:🇩🇪 Deutsch\|en:🇬🇧 English"` or hide with `data-lang-switch="false"` |
 | **Own colors/fonts** | Set CSS variables on `#awesome-list` (see below) |
 | **No duplicate heading** | If your page already has an `<h1>`: `data-hide-title="true"` (or `data-heading-level="2"` for a subheading) |
 | **Topic list / other features** | Topic list is off by default (`data-toc="true"` to show it); toggle search/filter/expand with `data-search="false"` etc.; hide the ⚠️ notice with `data-show-disclaimer="false"` |
