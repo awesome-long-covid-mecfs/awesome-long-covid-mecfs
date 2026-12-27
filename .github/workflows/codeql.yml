@@ -12,6 +12,7 @@ on:
   schedule:
     # Einmal pro Woche, Montag 04:00 UTC
     - cron: '0 4 * * 1'
+  workflow_dispatch:
 
 jobs:
   analyze:
