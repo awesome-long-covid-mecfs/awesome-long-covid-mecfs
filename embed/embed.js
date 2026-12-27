@@ -48,13 +48,20 @@
     hideTitle: false,           // Widget-Überschrift ausblenden (wenn die Hostseite schon eine hat)
     showDisclaimer: true,       // ⚠️-Hinweis im Kopf anzeigen (abschaltbar)
     footer: '',                 // zusätzlicher Footer-Text (Simple Markdown)
-    theme: 'light',             // light (Standard) | dark | auto (Systemeinstellung)
+    theme: 'light',             // light (Standard) | dark | auto | superdark
     search: true,
     filter: true,
     toc: false,                 // Themenverzeichnis standardmäßig aus
     langSwitch: true,
     expandControls: true,
     detailMode: 'full',         // full | auto | short (Standard: immer ausführlich)
+    // NEU: Manuelle Kurzfassungs-Daten (JSON oder CSV)
+    kurzUrl: '',                // URL zu Kurzfassungs-Datei (JSON: {url: kurztext} oder CSV)
+    kurzFormat: 'json',         // 'json' | 'csv'
+    // NEU: Textmodus-Umschalter
+    textToggle: false,          // Button "Ausführlich"/"Kurz" anzeigen
+    // NEU: Theme-Umschalter
+    themeToggle: false,         // Theme-Button anzeigen (auto/light/dark/superdark)
     cacheTtl: 300,              // Sekunden im localStorage (0 = aus)
     injectCss: true,
     strict: false,              // Warnung bei unbekannten/ungestützten Markdown-Konstrukten
@@ -97,7 +104,17 @@
       contentLangShort: 'DE',
       close: 'Schließen',
       updated: 'Stand der Daten',
-      backToTop: 'Zurück nach oben'
+      backToTop: 'Zurück nach oben',
+      // NEU: Textmodus-Umschalter
+      textFull: 'Ausführlich',
+      textShort: 'Kurz & einfach',
+      textToggleLabel: 'Textlänge umschalten',
+      // NEU: Theme-Umschalter
+      themeAuto: 'Automatisch',
+      themeLight: 'Hell',
+      themeDark: 'Dunkel',
+      themeSuperdark: 'Sehr dunkel',
+      themeToggleLabel: 'Anzeigemodus umschalten'
     },
     en: {
       disclaimer: 'Important: Not medical advice or a treatment recommendation. We only link to sources – their publishers are responsible for the content.',
@@ -134,7 +151,17 @@
       contentLangShort: 'EN',
       close: 'Close',
       updated: 'Data as of',
-      backToTop: 'Back to top'
+      backToTop: 'Back to top',
+      // NEU: Textmodus-Umschalter
+      textFull: 'Full text',
+      textShort: 'Short & simple',
+      textToggleLabel: 'Toggle text length',
+      // NEU: Theme-Umschalter
+      themeAuto: 'Automatic',
+      themeLight: 'Light',
+      themeDark: 'Dark',
+      themeSuperdark: 'Very dark',
+      themeToggleLabel: 'Toggle display mode'
     }
   };
 
@@ -192,6 +219,17 @@
     '  --al-warn-ink:#e8c37a;--al-info-bg:#16233a;--al-info-border:#2c3f5e;',
     '  --al-shadow:0 1px 3px rgba(0,0,0,.25)',
     '}}',
+    /* NEU: "Sehr dunkel"-Theme für lichtempfindliche Menschen */
+    '.al-root[data-al-theme="superdark"]{',
+    '  --al-bg:var(--al-surface);',
+    '  --al-surface:#0a0a0a;--al-surface-alt:#111;--al-text:#e0e0e0;',
+    '  --al-muted:#888;--al-link:#6fa8ea;--al-link-hover:#93c5fd;',
+    '  --al-border:#222;--al-border-strong:#333;',
+    '  --al-accent:#6fa8ea;--al-accent-soft:#111;',
+    '  --al-warn-bg:#1a1a0a;--al-warn-border:#333;--al-warn-ink:#ccaa66;',
+    '  --al-info-bg:#0a1a2a;--al-info-border:#1a2a3a;',
+    '  --al-shadow:none',
+    '}',
     '.al-root a{color:var(--al-link);text-decoration:none}',
     '.al-root a:hover{color:var(--al-link-hover);text-decoration:underline;text-underline-offset:3px}',
     '.al-root a:focus-visible,.al-root button:focus-visible,.al-root input:focus-visible,.al-root select:focus-visible,.al-root summary:focus-visible{',
@@ -243,6 +281,10 @@
     '.al-root .al-select:disabled{opacity:.7;cursor:default}',
     '.al-root .al-btn:hover{color:var(--al-link);border-color:var(--al-link)}',
     '.al-root .al-btn[aria-pressed="true"]{background:var(--al-accent-soft);border-color:var(--al-link);color:var(--al-text);font-weight:600}',
+    /* NEU: Styles für Textmodus- und Theme-Umschalter */
+    '.al-root .al-text-toggle,.al-root .al-theme-toggle{display:inline-flex;align-items:center;gap:.4rem}',
+    '.al-root .al-text-toggle .tt-icon,.al-root .al-theme-toggle .tt-icon{font-size:1.1em}',
+    '.al-root .al-text-toggle .tt-label,.al-root .al-theme-toggle .tt-label{font-size:.9em}',
     '.al-root .al-count{color:var(--al-muted);font-size:.85rem;margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}',
     '.al-root .al-controls{display:flex;flex-wrap:wrap;gap:.6rem;margin:0 0 1.1rem}',
     '.al-root .al-controls--bottom{margin:1.2rem 0 .4rem}',
@@ -740,14 +782,17 @@
     // Manifest laden (tiny, cached) -> Dateiname und Sprachliste aus einer Quelle
     var promise = Promise.all([
       fetchText(markersUrl, cfg.timeout, cfg.cacheTtl === 0).catch(function () { return ''; }),
-      loadManifest(cfg, force)
+      loadManifest(cfg, force),
+      // NEU: Kurzfassungs-Daten laden (optional)
+      cfg.kurzUrl ? loadKurzData(cfg.kurzUrl, cfg.kurzFormat, cfg.timeout).catch(function () { return {}; }) : Promise.resolve({})
     ]).then(function (pre) {
       var manifest = pre[1];
+      var kurzData = pre[2] || {};
       var entry = manifest && manifest.find(function (m) { return m.code === lang; });
       var file = (cfg.files && cfg.files[lang]) || (entry && entry.file) || ('links-' + lang + '.md');
       var baseUrl = base + '/' + file.replace(/^\/+/, '');
       return fetchText(baseUrl, cfg.timeout, cfg.cacheTtl === 0).then(function (listText) {
-        return { listText: listText, markerText: pre[0], manifest: manifest, entry: entry };
+        return { listText: listText, markerText: pre[0], manifest: manifest, entry: entry, kurzData: kurzData };
       });
     }).then(function (r) {
       var markerData = parseMarkers(r.markerText);
@@ -756,6 +801,14 @@
       if (!list.totalEntries) throw new Error('Keine Einträge in ' + baseUrl);
       if (previous && previous.list && list.totalEntries < previous.list.totalEntries * 0.4) {
         throw new Error('Ungewöhnlich wenige Einträge in ' + baseUrl + ' – gecachte Version bleibt aktiv');
+      }
+      // NEU: Kurzfassungen aus externer Datei auf Einträge anwenden
+      if (r.kurzData && Object.keys(r.kurzData).length) {
+        list.entries.forEach(function (e) {
+          if (r.kurzData[e.url]) {
+            e.short = r.kurzData[e.url];
+          }
+        });
       }
       var data = {
         lang: lang,
@@ -779,6 +832,48 @@
     });
     INFLIGHT[key] = promise;
     return promise;
+  }
+
+  // NEU: Kurzfassungs-Daten laden (JSON oder CSV)
+  function loadKurzData(url, format, timeout) {
+    return fetchText(url, timeout, false).then(function (text) {
+      if (format === 'csv') {
+        return parseKurzCsv(text);
+      }
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        return {};
+      }
+    });
+  }
+
+  // NEU: CSV-Parser für Kurzfassungs-Daten
+  // Format: URL,Titel,Kurztext,Status (Status: "von-hand" für manuelle Einträge)
+  function parseCsvLine(line) {
+    var out = [], cur = '', quoted = false;
+    for (var i = 0; i < line.length; i++) {
+      var ch = line[i];
+      if (quoted && ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') quoted = !quoted;
+      else if (ch === ',' && !quoted) { out.push(cur.trim()); cur = ''; }
+      else cur += ch;
+    }
+    out.push(cur.trim());
+    return out;
+  }
+  function parseKurzCsv(text) {
+    var result = {};
+    var lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/);
+    for (var i = 1; i < lines.length; i++) { // erste Zeile = Header
+      var line = lines[i].trim();
+      if (!line) continue;
+      var parts = parseCsvLine(line);
+      if (parts.length >= 4 && parts[3].toLowerCase() === 'von-hand') {
+        if (parts[0] && parts[2]) result[parts[0]] = parts[2];
+      }
+    }
+    return result;
   }
 
   function getCached(lang, cfg) {
@@ -1247,6 +1342,55 @@
         select.addEventListener('change', function () { state.marker = select.value; applyFilters(); });
         ui.toolbar.append(select);
       }
+      // NEU: Textmodus-Umschalter
+      if (cfg.textToggle) {
+        var textBtn = el('button', {
+          class: 'al-btn al-text-toggle',
+          type: 'button',
+          'aria-label': t('textToggleLabel'),
+          'aria-pressed': state.detailMode === 'short' ? 'true' : 'false',
+          onClick: function () {
+            state.detailMode = state.detailMode === 'short' ? 'full' : 'short';
+            state.detailUserOverridden = true;
+            updateDescriptionMode();
+            textBtn.setAttribute('aria-pressed', state.detailMode === 'short' ? 'true' : 'false');
+            textBtn.querySelector('.tt-label').textContent = state.detailMode === 'short' ? t('textFull') : t('textShort');
+          }
+        });
+        textBtn.append(
+          el('span', { class: 'tt-icon', text: '📖', 'aria-hidden': 'true' }),
+          el('span', { class: 'tt-label', text: state.detailMode === 'short' ? t('textFull') : t('textShort') })
+        );
+        ui.toolbar.append(textBtn);
+      }
+      // NEU: Theme-Umschalter
+      if (cfg.themeToggle) {
+        var themeModes = ['auto', 'light', 'dark', 'superdark'];
+        var themeLabels = {
+          auto: t('themeAuto'),
+          light: t('themeLight'),
+          dark: t('themeDark'),
+          superdark: t('themeSuperdark')
+        };
+        var themeIcons = { auto: '🌗', light: '☀️', dark: '🌙', superdark: '🌑' };
+        var themeBtn = el('button', {
+          class: 'al-btn al-theme-toggle',
+          type: 'button',
+          'aria-label': t('themeToggleLabel'),
+          onClick: function () {
+            var current = themeModes.indexOf(state.cfg.theme);
+            state.cfg.theme = themeModes[(current + 1) % themeModes.length];
+            container.setAttribute('data-al-theme', state.cfg.theme);
+            themeBtn.querySelector('.tt-icon').textContent = themeIcons[state.cfg.theme];
+            themeBtn.querySelector('.tt-label').textContent = themeLabels[state.cfg.theme];
+          }
+        });
+        themeBtn.append(
+          el('span', { class: 'tt-icon', text: themeIcons[state.cfg.theme] || '🌗', 'aria-hidden': 'true' }),
+          el('span', { class: 'tt-label', text: themeLabels[state.cfg.theme] || t('themeAuto') })
+        );
+        ui.toolbar.append(themeBtn);
+      }
       if (cfg.expandControls) {
         ui.toolbar.append(
           el('button', { class: 'al-btn', type: 'button', text: t('expandAll'), onClick: function () { setAllOpen(true); } }),
@@ -1302,7 +1446,9 @@
 
       var descShort = el('p', { class: 'al-entry-desc al-desc--short' });
       var descFull = el('p', { class: 'al-entry-desc al-desc--full' });
-      renderInline(entry.short, descShort, baseHref(), decorateLanguageLink);
+      // Nutze externe Kurzfassung wenn vorhanden, sonst automatisch generierte
+      var shortText = entry.short || makeShort(entry.description);
+      renderInline(shortText, descShort, baseHref(), decorateLanguageLink);
       renderInline(entry.description, descFull, baseHref(), decorateLanguageLink);
       li.append(descShort, descFull);
 
@@ -1551,6 +1697,7 @@
     normalizeConfig: normalizeConfig,
     parseLanguages: parseLanguages,
     parseManifest: parseManifest,
+    parseKurzCsv: parseKurzCsv,
     parseMarkers: parseMarkers,
     parseMarkdown: parseMarkdown,
     renderInline: renderInline,

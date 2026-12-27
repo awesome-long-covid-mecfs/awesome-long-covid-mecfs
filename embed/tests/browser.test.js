@@ -187,6 +187,38 @@ async function main() {
       assert.equal(ex.link, '#6fa8ea', 'Helle Beispiel-Linkfarbe überschreibt Dark bei ' + theme);
       assert.equal(ex.text, '#e2e6ea');
     }
+    // PR #19: Superdark bleibt auf heller Hostseite lesbar
+    await navigate('/examples/minimal.html');
+    await evalJS(`document.querySelector('.al-root').setAttribute('data-al-theme','superdark');`);
+    const sd = await evalJS(`(()=>{
+      const r=document.querySelector('.al-root'), cs=getComputedStyle(r);
+      return {bg:cs.getPropertyValue('--al-bg').trim(), rootBg:cs.backgroundColor, surface:cs.getPropertyValue('--al-surface').trim()};
+    })()`);
+    assert.equal(sd.bg, '#0a0a0a');
+    assert.equal(sd.rootBg, 'rgb(10, 10, 10)');
+    assert.equal(sd.surface, '#0a0a0a');
+
+    // PR #19: Manuelle Kurzfassungen aus JSON werden angewendet
+    await navigate('/index.html');
+    await evalJS(`(()=>{
+      const host=document.createElement('div'); host.id='kurz-test'; document.body.append(host);
+      host._awesomeList=AwesomeList.create(host, AwesomeList.normalizeConfig({
+        lang:'de', cacheTtl:0, repo:AwesomeList.DEFAULTS.repo, branch:AwesomeList.DEFAULTS.branch,
+        kurzUrl:'${BASE}/tests/fixtures/kurz.json', kurzFormat:'json'
+      }));
+    })()`);
+    let kurzText = '';
+    for (let t = 0; t < 12; t++) {
+      kurzText = await evalJS(`(()=>{
+        const li=[...document.querySelectorAll('#kurz-test li.al-entry')].find(x=>x.querySelector('a')?.getAttribute('href')?.includes('bmg-longcovid.de'));
+        return li?.querySelector('.al-desc--short')?.textContent || '';
+      })()`);
+      if (kurzText.includes('Handgepflegte Kurzfassung')) break;
+      await wait(500);
+    }
+    assert.ok(kurzText.includes('Handgepflegte Kurzfassung'), 'Manuelle Kurzfassung nicht angewendet: ' + kurzText);
+    await evalJS(`document.getElementById('kurz-test')._awesomeList.destroy(); document.getElementById('kurz-test').remove();`);
+
     await send('Emulation.setEmulatedMedia', { features: [] });
 
     assert.deepEqual(errors, [], 'Browser-Konsolenfehler: ' + errors.join('; '));

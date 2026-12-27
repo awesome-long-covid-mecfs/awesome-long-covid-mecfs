@@ -128,4 +128,10 @@ assert.equal(gap.categories[0].children.length, 1);
 assert.equal(gap.categories[0].children[0].entries.length, 1);
 assert.equal(gap.issues.length, 1);
 
+// PR #19: Manuelle Kurzfassungen (CSV mit Anführungszeichen/Kommas, Status-Filter)
+const kurz = AL.parseKurzCsv('URL,Titel,Kurztext,Status\n' +
+  'https://example.org/a,A,"Ein Text mit Komma, und Anführungszeichen ""X""",von-hand\n' +
+  'https://example.org/b,B,Nicht manuell,automatisch\n');
+assert.deepEqual(kurz, { 'https://example.org/a': 'Ein Text mit Komma, und Anführungszeichen "X"' });
+
 console.log('Alle Parser-Tests bestanden (' + parsed.totalEntries + ' Einträge, ' + markerData.order.length + ' Marker).');
