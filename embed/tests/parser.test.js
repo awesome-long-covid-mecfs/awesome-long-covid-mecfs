@@ -94,6 +94,9 @@ assert.equal(cfgBad.languageList.length, 2);
 // Sprachcode aus languages.json (z. B. fr) darf den Fallback-String verlassen
 assert.equal(AL.normalizeConfig({ lang: 'fr', languages: 'de:DE|en:EN' }).lang, 'fr');
 assert.deepEqual(AL.DEFAULTS.files, { markers: 'MARKERS.md' });
+// N3: normalizeConfig ergänzt Defaults
+assert.equal(AL.normalizeConfig({ lang: 'de' }).theme, 'light');
+assert.equal(AL.normalizeConfig({ lang: 'de' }).langSwitch, true);
 
 // URL mit Klammern im Titel-Link
 const paren = AL.parseMarkdown('## Test\n\n- **[Beispiel (2025)](https://en.wikipedia.org/wiki/Foo_(bar))** — Beschreibung. 📄 [Study]\n', markerData);
@@ -135,7 +138,7 @@ const kurz = AL.parseKurzCsv('URL,Titel,Kurztext,Status\n' +
 assert.deepEqual(kurz, { 'https://example.org/a': 'Ein Text mit Komma, und Anführungszeichen "X"' });
 
 // Review #5: deutsche Marker-Bedeutungen aus Fallback verfügbar
-const parsedMarkers = AL.parseMarkers('| Icon | Marker (EN) | Deutsch | Meaning |\n| --- | --- | --- | --- |\n| 🏛️ | `[Authority]` | Behörde | Official body |');
+const parsedMarkers = AL.parseMarkers('| Icon | Marker (EN) | Deutsch | Meaning (EN) | Bedeutung (DE) |\n| --- | --- | --- | --- | --- |\n| 🏛️ | `[Authority]` | Behörde | Official body | Offizielle Stelle (z. B. RKI, WHO, NIH) |');
 assert.equal(parsedMarkers.byKey.Authority.meaningDe, 'Offizielle Stelle (z. B. RKI, WHO, NIH)');
 
 // Review #4: ungültige Locale im Manifest fällt auf Sprachcode zurück

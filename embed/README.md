@@ -16,7 +16,7 @@ A **standalone, reusable web module** that lets other websites, associations and
 ## Start here
 
 - **[INTEGRATION.md](INTEGRATION.md)** – short 3-step guide for website owners (snippet, email, design)
-- **`index.html` – Configurator with live preview and snippet generator:** set texts, colors and features and copy the finished snippet; when hosted publicly, the `embed.js` URL is detected automatically (locally it defaults to the GitHub Pages URL). Can be hosted or handed to site owners together with `embed.js` / `embed.css`.
+- **`index.html` – Configurator with live preview and snippet generator:** set texts, colors and features and copy the finished snippet; when hosted publicly, the `embed.js` URL is detected automatically (locally it defaults to the GitHub Pages URL). Can be hosted or handed to site owners together with `embed.js`, `configurator.js`, `embed.css` and `languages.json`.
 - `examples/minimal.html` – minimal standalone example
 - `demo-provider/` – realistic example of a third-party site with a home page and `/links` subpage
 

@@ -18,11 +18,10 @@ markersMd.split(/\r?\n/).forEach(function (line) {
   if (cells.length < 6) return;
   const key = cells[2].replace(/^`|`$/g, '');
   if (!/^\[.+\]$/.test(key)) return;
-  // MARKERS.md hat eine zweisprachige Meaning-Spalte; verglichen werden Icon, Key, DE und Meaning
-  fromMd[key.slice(1, -1)] = [cells[1], key.slice(1, -1), cells[3], cells[4]];
+  fromMd[key.slice(1, -1)] = [cells[1], key.slice(1, -1), cells[3], cells[4], cells[5]];
 });
 const fallback = {};
-AL.FALLBACK_MARKERS.forEach(function (m) { fallback[m[1]] = [m[0], m[1], m[2], m[3]]; });
+AL.FALLBACK_MARKERS.forEach(function (m) { fallback[m[1]] = m.slice(0, 5); });
 assert.deepEqual(Object.keys(fallback).sort(), Object.keys(fromMd).sort(), 'Fallback-Marker und MARKERS.md haben unterschiedliche Keys');
 Object.keys(fromMd).forEach(function (key) {
   assert.deepEqual(fallback[key], fromMd[key], 'Fallback-Marker weicht von MARKERS.md ab: ' + key);

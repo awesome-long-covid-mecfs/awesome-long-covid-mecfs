@@ -14,27 +14,27 @@ Diese Datei ist die **einzige Quelle** für alle Marker in den Ressourcenlisten.
 
 ## Marker list
 
-| Icon | Marker (EN) | Deutsch | Meaning / Bedeutung |
-| --- | --- | --- | --- |
-| 🏛️ | `[Authority]` | Behörde | Official body (e.g. RKI, WHO, NIH) |
-| 📊 | `[Systematic review]` | Systematische Übersicht | Meta-analysis or review |
-| 📄 | `[Study]` | Studie | Single scientific publication |
-| 📋 | `[Guideline]` | Leitlinie | Recommendation by a professional body |
-| 🤝 | `[Self-help]` | Selbsthilfe | Patient organisation or community |
-| 💬 | `[Patient story]` | Erfahrungsbericht | Personal experience – not scientific evidence |
-| 📖 | `[Professional literature]` | Fachliteratur | Textbook or professional literature |
-| 📌 | `[Preprint]` | Preprint | Not peer-reviewed yet |
-| 💰 | `[Commercial]` | Kommerziell | Commercial offer, mentioned neutrally |
-| 🆓 | `[Partly free]` | Teilweise kostenlos | Some parts are free; other parts require payment |
-| 💳 | `[Membership required]` | Mitgliedschaft erforderlich | Full use requires paid membership |
-| ⚠️ | `[Outdated]` | Veraltet | Historically interesting, no longer current |
-| 🗂️ | `[Collection]` | Sammlung | Curated collection of links or studies |
-| 💾 | `[Dataset]` | Datensatz | Structured research dataset or collection of research data or samples |
-| 🧰 | `[Tool]` | Werkzeug | Web tool or software without a dedicated smartphone app |
-| 📱 | `[App]` | App | Smartphone or tablet application |
-| 📣 | `[Advocacy]` | Advocacy | Political or advocacy work |
-| 🎬 | `[Video]` | Video | Video recording such as a documentary, interview or lecture |
-| 🎧 | `[Podcast]` | Podcast | Audio programme or podcast episode |
+| Icon | Marker (EN) | Deutsch | Meaning (EN) | Bedeutung (DE) |
+| --- | --- | --- | --- | --- |
+| 🏛️ | `[Authority]` | Behörde | Official body (e.g. RKI, WHO, NIH) | Offizielle Stelle (z. B. RKI, WHO, NIH) |
+| 📊 | `[Systematic review]` | Systematische Übersicht | Meta-analysis or review | Meta-Analyse oder Übersicht |
+| 📄 | `[Study]` | Studie | Single scientific publication | Einzelne wissenschaftliche Veröffentlichung |
+| 📋 | `[Guideline]` | Leitlinie | Recommendation by a professional body | Empfehlung einer Fachgesellschaft |
+| 🤝 | `[Self-help]` | Selbsthilfe | Patient organisation or community | Patientenorganisation oder Community |
+| 💬 | `[Patient story]` | Erfahrungsbericht | Personal experience – not scientific evidence | Persönliche Erfahrung – keine wissenschaftliche Evidenz |
+| 📖 | `[Professional literature]` | Fachliteratur | Textbook or professional literature | Lehrbuch oder Fachliteratur |
+| 📌 | `[Preprint]` | Preprint | Not peer-reviewed yet | Noch nicht begutachtet |
+| 💰 | `[Commercial]` | Kommerziell | Commercial offer, mentioned neutrally | Kommerzielles Angebot, neutral erwähnt |
+| 🆓 | `[Partly free]` | Teilweise kostenlos | Some parts are free; other parts require payment | Teile frei, andere kostenpflichtig |
+| 💳 | `[Membership required]` | Mitgliedschaft erforderlich | Full use requires paid membership | Volle Nutzung erfordert kostenpflichtige Mitgliedschaft |
+| ⚠️ | `[Outdated]` | Veraltet | Historically interesting, no longer current | Historisch interessant, nicht mehr aktuell |
+| 🗂️ | `[Collection]` | Sammlung | Curated collection of links or studies | Kuratierte Sammlung von Links oder Studien |
+| 💾 | `[Dataset]` | Datensatz | Structured research dataset or collection of research data or samples | Strukturierter Datensatz oder Sammlung von Forschungsdaten oder -proben |
+| 🧰 | `[Tool]` | Werkzeug | Web tool or software without a dedicated smartphone app | Web-Werkzeug oder Software ohne eigene App |
+| 📱 | `[App]` | App | Smartphone or tablet application | Smartphone- oder Tablet-App |
+| 📣 | `[Advocacy]` | Advocacy | Political or advocacy work | Politische oder Interessenvertretungsarbeit |
+| 🎬 | `[Video]` | Video | Video recording such as a documentary, interview or lecture | Videoaufzeichnung, z. B. Dokumentation oder Vortrag |
+| 🎧 | `[Podcast]` | Podcast | Audio programme or podcast episode | Audio-Sendung oder Podcast-Folge |
 
 ## Rules
 

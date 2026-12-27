@@ -247,7 +247,7 @@
     '  background:var(--al-accent-soft);border:1px solid var(--al-border);border-radius:var(--al-radius);font-size:.94rem}',
     '.al-root .al-contact-text{font-weight:600;color:var(--al-text)}',
     '.al-root .al-contact-link{display:inline-flex;align-items:center;background:var(--al-surface);border:1px solid var(--al-link);',
-    '  border-radius:8px;padding:.25rem .65rem;font-weight:650;color:var(--al-link);text-decoration:none}',
+    '  border-radius:8px;padding:.25rem .65rem;font-weight:650;color:var(--al-link);text-decoration:none;max-width:100%;overflow-wrap:anywhere}',
     '.al-root .al-contact-link:hover{background:var(--al-link);color:var(--al-surface);text-decoration:none}',
     '.al-root .al-callout{padding:.55rem .8rem;border:1px solid var(--al-border);border-left:4px solid var(--al-muted);',
     '  border-radius:8px;background:var(--al-surface);margin:.6rem 0;font-size:.89rem;line-height:1.5;color:var(--al-muted)}',
@@ -485,9 +485,7 @@
         var icon = cells[1], en = cells[2].replace(/^`|`$/g, ''), de = cells[3];
         if (!/^\[.+\]$/.test(en)) return;
         var key = en.slice(1, -1);
-        var fallbackDe = {};
-        FALLBACK_MARKERS.forEach(function (f) { fallbackDe[f[1]] = f[4]; });
-        byKey[key] = { key: key, icon: icon, en: en, de: de, meaningEn: cells[4], meaningDe: cells[5] || fallbackDe[key] || '' };
+        byKey[key] = { key: key, icon: icon, en: en, de: de, meaningEn: cells[4], meaningDe: cells[5] || '' };
         order.push(key);
       });
     }
@@ -677,7 +675,7 @@
   }
 
   function i18n(lang) {
-    var base = I18N[lang] || I18N.de;
+    var base = I18N[lang] || I18N[String(lang || '').split('-')[0].toLowerCase()] || I18N.de;
     var globals = typeof globalThis !== 'undefined' ? globalThis : window;
     var custom = globals.AwesomeListConfig && globals.AwesomeListConfig.i18n;
     if (custom && typeof custom === 'object') {
@@ -802,7 +800,8 @@
       var kurzData = pre[2] || {};
       var baseCodes = manifest ? manifest.map(function (m) { return m.code; }) : cfg.languageList.map(function (l) { return l.code; });
       var availableCodes = cfg.languagesExplicit ? cfg.languageList.map(function (l) { return l.code; }) : baseCodes;
-      var effectiveLang = availableCodes.indexOf(lang) >= 0 ? lang : availableCodes[0];
+      var baseCode = String(lang || '').split('-')[0].toLowerCase();
+      var effectiveLang = availableCodes.indexOf(lang) >= 0 ? lang : (availableCodes.indexOf(baseCode) >= 0 ? baseCode : availableCodes[0]);
       var entry = manifest && manifest.find(function (m) { return m.code === effectiveLang && availableCodes.indexOf(m.code) >= 0; });
       var file = (cfg.files && cfg.files[effectiveLang]) || (entry && entry.file) || ('links-' + effectiveLang + '.md');
       var baseUrl = base + '/' + file.replace(/^\/+/, '');
@@ -916,7 +915,7 @@
   }
 
   function normalizeConfig(cfg) {
-    cfg.files = Object.assign({}, DEFAULTS.files, cfg.files || {});
+    cfg = Object.assign({}, DEFAULTS, cfg, { files: Object.assign({}, DEFAULTS.files, cfg.files || {}) });
     cfg.languageList = parseLanguages(cfg.languages);
     var available = cfg.languageList.map(function (l) { return l.code; });
     // Syntaktisch gültiger Sprachcode darf auch aus languages.json kommen (z. B. fr)
@@ -1082,6 +1081,8 @@
 
     function upstreamUrl() {
       var code = state.lang.split('-')[0].toLowerCase();
+      var known = languageEntries().map(function (e) { return e.code; });
+      if (known.indexOf(code) < 0) return UPSTREAM_SITE;
       return code === 'en' ? UPSTREAM_SITE : (UPSTREAM_SITE + 'links-' + code + '.html');
     }
 
@@ -1117,6 +1118,7 @@
       ui.status.textContent = '';
       ui.status.hidden = false;
       ui.status.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+      ui.status.setAttribute('aria-live', kind === 'error' ? 'assertive' : 'polite');
       ui.toolbar.hidden = true;
       ui.layout.hidden = true;
       ui.legend.hidden = true;

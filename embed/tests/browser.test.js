@@ -6,7 +6,7 @@
  *
  *   python3 -m http.server 8765 &
  *   google-chrome --headless=new --no-sandbox --disable-gpu --remote-debugging-port=9222 about:blank &
- *   BASE_URL=http://127.0.0.1:8765 CHROME_PORT=9222 node tests/browser.test.js
+ *   BASE_URL=http://127.0.0.1:8766 CHROME_PORT=9222 node tests/browser.test.js
  */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -20,7 +20,7 @@ const deList = AL.parseMarkdown(fs.readFileSync(path.join(repoRoot, 'links-de.md
 const enList = AL.parseMarkdown(fs.readFileSync(path.join(repoRoot, 'links-en.md'), 'utf8'), markers);
 const studyCount = deList.entries.filter(e => e.markers.includes('Study')).length;
 
-const BASE = process.env.BASE_URL || 'http://127.0.0.1:8765';
+const BASE = process.env.BASE_URL || 'http://127.0.0.1:8766';
 const PORT = process.env.CHROME_PORT || '9222';
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
@@ -168,6 +168,8 @@ async function main() {
           warn:getComputedStyle(r.querySelector('.al-callout--warn')).backgroundColor, accentSoft:cs.getPropertyValue('--al-accent-soft').trim()};
       })()`);
       assert.equal(th.theme, theme);
+      const previewBg = await evalJS(`getComputedStyle(document.getElementById('preview')).backgroundColor`);
+      assert.equal(previewBg, 'rgb(23, 30, 43)', '#preview-Hintergrund nicht dunkel bei ' + theme);
       assert.equal(th.surface, '#171e2b', 'Dark-Surface fehlt bei ' + theme);
       assert.equal(th.text, '#e2e6ea', 'Dark-Text fehlt bei ' + theme);
       assert.equal(th.warn, 'rgb(33, 26, 12)', 'Dark-Warnbox fehlt bei ' + theme);
@@ -282,6 +284,54 @@ async function main() {
     assert.equal(ov.lang, 'fr');
     assert.equal(ov.bar.length, 0, 'Einzelne Sprache benötigt keinen Umschalter');
     await evalJS(`document.getElementById('override-test')._inst.destroy(); document.getElementById('override-test').remove();`);
+
+    // S1: regionale Sprachcodes auf Basiscode abbilden
+    await evalJS(`(()=>{
+      const s=document.createElement('script');
+      s.setAttribute('data-lang','en-GB'); s.setAttribute('data-languages','de:DE|en:EN'); s.setAttribute('data-cache-ttl','0');
+      const h=document.createElement('div'); h.id='reg-test'; document.body.append(h);
+      h._inst=AwesomeList.create(h, AwesomeList.readConfig(s, null));
+    })()`);
+    let reg = null;
+    for (let t = 0; t < 12; t++) {
+      reg = await evalJS(`(()=>{const h=document.getElementById('reg-test');return {
+        lang:h.getAttribute('lang'), entries:h.querySelectorAll('li.al-entry').length,
+        search:h.querySelector('.al-search')?.getAttribute('placeholder')};})()`);
+      if (reg.entries === enList.totalEntries) break;
+      await wait(500);
+    }
+    assert.equal(reg.lang, 'en');
+    assert.equal(reg.entries, enList.totalEntries);
+    assert.equal(reg.search, 'Search …');
+    await evalJS(`document.getElementById('reg-test')._inst.destroy(); document.getElementById('reg-test').remove();`);
+
+    // S2: Fehlerstatus mit assertivem aria-live
+    const live = await evalJS(`(()=>{
+      const s=document.createElement('script');
+      s.setAttribute('data-lang','en'); s.setAttribute('data-source','http://127.0.0.1:1/nope');
+      s.setAttribute('data-timeout','1200');
+      const h=document.createElement('div'); h.id='live-test'; document.body.append(h);
+      h._inst=AwesomeList.create(h, AwesomeList.readConfig(s, null));
+      return true;
+    })()`);
+    let alertState = null;
+    for (let t = 0; t < 12; t++) {
+      alertState = await evalJS(`(()=>{const st=document.querySelector('#live-test .al-status');return {
+        role:st?.getAttribute('role'), live:st?.getAttribute('aria-live')};})()`);
+      if (alertState.role === 'alert') break;
+      await wait(400);
+    }
+    assert.equal(alertState.role, 'alert');
+    assert.equal(alertState.live, 'assertive');
+    await evalJS(`document.getElementById('live-test')._inst.destroy(); document.getElementById('live-test').remove();`);
+
+    // S4: Kontakt-Link mit langer Standardadresse bei 320 px ohne Ueberlauf
+    await send('Emulation.setDeviceMetricsOverride', { width: 320, height: 800, deviceScaleFactor: 1, mobile: false });
+    await navigate('/index.html');
+    const narrow = await evalJS(`({inner:innerWidth, scroll:document.documentElement.scrollWidth,
+      linkW:Math.round(document.querySelector('#preview .al-contact-link')?.getBoundingClientRect().width||0)})`);
+    assert.ok(narrow.scroll <= narrow.inner, 'Ueberlauf bei 320 px: ' + JSON.stringify(narrow));
+    await send('Emulation.clearDeviceMetricsOverride', {});
 
     await send('Emulation.setEmulatedMedia', { features: [] });
 
