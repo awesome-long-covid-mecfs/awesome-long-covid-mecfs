@@ -6,8 +6,8 @@ const path = require('node:path');
 const AL = require('../embed.js');
 
 const dir = path.join(__dirname, 'fixtures');
-const markerData = AL.parseMarkers(fs.readFileSync(path.join(dir, 'MARKERS.md'), 'utf8'));
-const parsed = AL.parseMarkdown(fs.readFileSync(path.join(dir, 'links-de.md'), 'utf8'), markerData);
+const markerData = AL.parseMarkers(fs.readFileSync(path.join(dir, 'MARKERS.txt'), 'utf8'));
+const parsed = AL.parseMarkdown(fs.readFileSync(path.join(dir, 'links-de.txt'), 'utf8'), markerData);
 
 // MARKERS.md
 assert.equal(markerData.order.length, 4);

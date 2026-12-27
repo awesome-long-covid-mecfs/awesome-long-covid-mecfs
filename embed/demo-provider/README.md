@@ -1,3 +1,9 @@
+---
+nav_exclude: true
+sitemap: false
+search_exclude: true
+---
+
 # Demo: Fremdseite mit `/links`-Unterseite
 
 Eine fiktive Vereinswebsite (`ME/CFS Selbsthilfe Nord e.V.`), die zeigt, wie ein anderer Anbieter die Awesome-Liste auf einer eigenen Unterseite bereitstellt:

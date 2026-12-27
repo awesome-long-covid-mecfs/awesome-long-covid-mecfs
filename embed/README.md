@@ -1,3 +1,9 @@
+---
+nav_exclude: true
+sitemap: false
+search_exclude: true
+---
+
 # Awesome Long COVID & ME/CFS – Web-Erweiterung (Embed)
 
 Ein **eigenständiges, wiederverwendbares Web-Modul**, mit dem andere Websites, Vereine oder Initiativen die kuratierte Linkliste aus

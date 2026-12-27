@@ -1,3 +1,9 @@
+---
+nav_exclude: true
+sitemap: false
+search_exclude: true
+---
+
 # Kurzanleitung für Website-Betreiber
 
 Die Linkliste auf Ihrer Website immer aktuell halten – ohne selbst Links zu pflegen. Die Einträge werden beim Aufruf direkt aus dem GitHub-Projekt „Awesome Long COVID & ME/CFS Resources“ geladen.
