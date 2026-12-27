@@ -166,13 +166,13 @@ async function main() {
       await evalJS(`(()=>{const s=document.getElementById('cfg-theme');s.value='${theme}';s.dispatchEvent(new Event('change',{bubbles:true}));})()`);
       await wait(600);
       const th = await evalJS(`(()=>{
-        const r=document.getElementById('preview'), cs=getComputedStyle(r);
+        const r=document.getElementById('al-config-preview'), cs=getComputedStyle(r);
         return {theme:r.dataset.alTheme, surface:cs.getPropertyValue('--al-surface').trim(), text:cs.getPropertyValue('--al-text').trim(),
           warn:getComputedStyle(r.querySelector('.al-callout--warn')).backgroundColor, accentSoft:cs.getPropertyValue('--al-accent-soft').trim()};
       })()`);
       assert.equal(th.theme, theme);
-      const previewBg = await evalJS(`getComputedStyle(document.getElementById('preview')).backgroundColor`);
-      assert.equal(previewBg, 'rgb(23, 30, 43)', '#preview-Hintergrund nicht dunkel bei ' + theme);
+      const previewBg = await evalJS(`getComputedStyle(document.getElementById('al-config-preview')).backgroundColor`);
+      assert.equal(previewBg, 'rgb(23, 30, 43)', '#al-config-preview-Hintergrund nicht dunkel bei ' + theme);
       assert.equal(th.surface, '#171e2b', 'Dark-Surface fehlt bei ' + theme);
       assert.equal(th.text, '#e2e6ea', 'Dark-Text fehlt bei ' + theme);
       assert.equal(th.warn, 'rgb(33, 26, 12)', 'Dark-Warnbox fehlt bei ' + theme);
@@ -335,9 +335,9 @@ async function main() {
     await send('Emulation.setDeviceMetricsOverride', { width: 320, height: 800, deviceScaleFactor: 1, mobile: false });
     await navigate('/index.html');
     const narrow = await evalJS(`({inner:innerWidth, scroll:document.documentElement.scrollWidth,
-      linkW:Math.round(document.querySelector('#preview .al-contact-link')?.getBoundingClientRect().width||0)})`);
+      linkW:Math.round(document.querySelector('#al-config-preview .al-contact-link')?.getBoundingClientRect().width||0)})`);
     assert.ok(narrow.scroll <= narrow.inner, 'Ueberlauf bei 320 px: ' + JSON.stringify(narrow));
-    const padL = parseFloat(await evalJS(`getComputedStyle(document.getElementById('preview')).paddingLeft`));
+    const padL = parseFloat(await evalJS(`getComputedStyle(document.getElementById('al-config-preview')).paddingLeft`));
     assert.ok(padL >= 12, 'Preview-Innenabstand auf Mobil zu klein: ' + padL + 'px');
 
     // Mobiler Kategorie-Titel neben dem Aufklapp-Pfeil (nicht in einer neuen Zeile)
@@ -356,8 +356,8 @@ async function main() {
     // Toggle-Buttons standardmäßig aus (auch im Konfigurator-Preview)
     await navigate('/index.html');
     const togglesOff = await evalJS(`({
-      textBtn:!!document.querySelector('#preview .al-text-toggle'),
-      themeBtn:!!document.querySelector('#preview .al-theme-toggle'),
+      textBtn:!!document.querySelector('#al-config-preview .al-text-toggle'),
+      themeBtn:!!document.querySelector('#al-config-preview .al-theme-toggle'),
       snippet:document.getElementById('snippet').textContent
     })`);
     assert.equal(togglesOff.textBtn, false);
@@ -366,16 +366,16 @@ async function main() {
     assert.ok(!togglesOff.snippet.includes('data-theme-toggle'));
     await evalJS(`(()=>{const c=document.getElementById('cfg-textToggle');c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}));})()`);
     await wait(600);
-    assert.equal(await evalJS(`!!document.querySelector('#preview .al-text-toggle')`), true);
+    assert.equal(await evalJS(`!!document.querySelector('#al-config-preview .al-text-toggle')`), true);
     assert.ok((await evalJS(`document.getElementById('snippet').textContent`)).includes('data-text-toggle="true"'));
 
     // data-default-open: Startzustand der Kategorien
     await navigate('/index.html');
-    assert.equal(await evalJS(`document.querySelectorAll('#preview details[open]').length`), 0);
+    assert.equal(await evalJS(`document.querySelectorAll('#al-config-preview details[open]').length`), 0);
     assert.ok(!(await evalJS(`document.getElementById('snippet').textContent`)).includes('data-default-open'));
     await evalJS(`(()=>{const c=document.getElementById('cfg-defaultOpen');c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}));})()`);
     await wait(600);
-    assert.equal(await evalJS(`document.querySelectorAll('#preview details.al-cat[open], #preview details.al-subcat[open]').length`), await evalJS(`document.querySelectorAll('#preview details.al-cat, #preview details.al-subcat').length`));
+    assert.equal(await evalJS(`document.querySelectorAll('#al-config-preview details.al-cat[open], #al-config-preview details.al-subcat[open]').length`), await evalJS(`document.querySelectorAll('#al-config-preview details.al-cat, #al-config-preview details.al-subcat').length`));
     assert.ok((await evalJS(`document.getElementById('snippet').textContent`)).includes('data-default-open="true"'));
 
     // Kein #preview-Sprung beim Umschalten einer Option
@@ -386,6 +386,51 @@ async function main() {
     await evalJS(`(()=>{const c=document.getElementById('cfg-toc');c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}));})()`);
     await wait(500);
     assert.equal(await evalJS('Math.round(scrollY)'), 0, 'Seite springt beim Optionswechsel zu #preview');
+
+    // Blocker-Regression: AwesomeListConfig.i18n darf i18n() nicht überschatten
+    await navigate('/index.html');
+    const i18nOut = await evalJS(`(()=>{
+      window.AwesomeListConfig = { i18n: { en: { search: 'Custom search' } } };
+      const s=document.createElement('script'); s.setAttribute('data-lang','en');
+      const h=document.createElement('div'); h.id='i18n-test'; document.body.append(h);
+      h._inst=AwesomeList.create(h, AwesomeList.readConfig(s, null));
+      const out={search:h.querySelector('.al-search')?.getAttribute('placeholder'),
+        expand:h.querySelector('.al-toolbar button')?.textContent,
+        hint:h.querySelector('.al-lang-hint')?.textContent};
+      h._inst.destroy(); h.remove(); delete window.AwesomeListConfig;
+      return out;
+    })()`);
+    assert.equal(i18nOut.search, 'Custom search');
+    assert.equal(i18nOut.expand, 'Expand all');
+    assert.equal(i18nOut.hint, 'Resources in other countries/languages');
+
+    // data-default-open="true" und kurzes HTML-Attribut auf eingebetteter Seite
+    for (const attr of ['data-default-open="true"', 'data-default-open']) {
+      await evalJS(`(()=>{
+        const s=document.createElement('script'); s.setAttribute('data-lang','de');
+        s.setAttribute('${attr.split('=')[0]}', ${attr.includes('=') ? "'true'" : "''"});
+        const h=document.createElement('div'); h.id='open-test'; document.body.append(h);
+        h._inst=AwesomeList.create(h, AwesomeList.readConfig(s, null));
+      })()`);
+      let openState = null;
+      for (let t = 0; t < 12; t++) {
+        openState = await evalJS(`(()=>{const h=document.getElementById('open-test');return {
+          open:h.querySelectorAll('details.al-cat[open], details.al-subcat[open]').length,
+          total:h.querySelectorAll('details.al-cat, details.al-subcat').length};})()`);
+        if (openState.total > 0) break;
+        await wait(500);
+      }
+      assert.equal(openState.open, openState.total, 'Kategorien nicht offen für ' + attr);
+      await evalJS(`document.getElementById('open-test')._inst.destroy(); document.getElementById('open-test').remove();`);
+    }
+
+    // Direktaufruf mit #preview: kein initialer Anchor-Sprung (frischer Seitenaufruf)
+    await navigate('/examples/minimal.html');
+    await send('Page.navigate', { url: BASE + '/index.html#preview' });
+    await wait(2000);
+    const directHash = await evalJS(`({hash:location.hash, scrollY:Math.round(scrollY)})`);
+    assert.equal(directHash.hash, '', '#preview nicht aus URL entfernt');
+    assert.equal(directHash.scrollY, 0, 'Initialer Sprung zu #preview');
 
     await send('Emulation.setEmulatedMedia', { features: [] });
 

@@ -41,10 +41,10 @@
     .hint { font-size: .83rem; color: #59636e; }
     details.adv { margin-top: .8rem; border-top: 1px solid #d1d9e0; padding-top: .6rem; }
     details.adv summary { cursor: pointer; font-weight: 600; font-size: .9rem; }
-    #preview { border: 1px solid #d1d9e0; border-radius: 12px; padding: .5rem 1rem 1rem; }
-    #preview.al-root { background: var(--al-bg); }
-    #preview[data-al-theme="light"] { background: #fff; }
-    @media (prefers-color-scheme: light) { #preview[data-al-theme="auto"] { background: #fff; } }
+    #al-config-preview { border: 1px solid #d1d9e0; border-radius: 12px; padding: .5rem 1rem 1rem; }
+    #al-config-preview.al-root { background: var(--al-bg); }
+    #al-config-preview[data-al-theme="light"] { background: var(--al-surface); }
+    @media (prefers-color-scheme: light) { #al-config-preview[data-al-theme="auto"] { background: var(--al-surface); } }
   </style>
 </head>
 <body>
@@ -185,7 +185,7 @@
         <pre><code id="snippet"></code></pre>
         <div class="btns"><button type="button" class="primary" id="btn-copy">Copy snippet</button><span class="hint" id="copy-status" aria-live="polite"></span></div>
       </div>
-      <div id="preview"></div>
+      <div id="al-config-preview"></div>
     </div>
   </div>
 </div>
@@ -264,7 +264,7 @@
     keys.forEach(function (k) { cfg[k] = val('cfg-' + k); });
     checks.forEach(function (k) { cfg[k] = document.getElementById('cfg-' + k).checked; });
     cfg.cacheTtl = parseInt(cfg.cacheTtl, 10) || 0;
-    cfg.target = '#preview';
+    cfg.target = '#al-config-preview';
     return cfg;
   }
   function safeColors() {
@@ -278,8 +278,8 @@
     var url = val('cfg-embedUrl') || embedUrl;
     document.getElementById('snippet').textContent = C.buildSnippet(cfg, colors, url, manifestLanguages);
 
-    var host = document.getElementById('preview');
-    // Keine Inline-Variablen auf #preview: die würden data-al-theme="dark"/auto/superdark ueberschreiben.
+    var host = document.getElementById('al-config-preview');
+    // Keine Inline-Variablen auf #al-config-preview: die würden data-al-theme="dark"/auto/superdark ueberschreiben.
     Object.keys(C.VAR_MAP).forEach(function (k) { host.style.removeProperty(C.VAR_MAP[k]); });
     var style = document.getElementById('al-config-colors');
     if (!style) {
@@ -287,7 +287,7 @@
       style.id = 'al-config-colors';
       document.head.append(style);
     }
-    style.textContent = C.themeCss('#preview', colors, cfg.theme);
+    style.textContent = C.themeCss('#al-config-preview', colors, cfg.theme);
     if (host._awesomeList) host._awesomeList.destroy();
     host.textContent = '';
     var fake = document.createElement('script');

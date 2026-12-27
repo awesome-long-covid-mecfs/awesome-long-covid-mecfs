@@ -64,7 +64,7 @@ If you know GitHub, you can also send a pull request – please follow [CONTRIBU
 
 ## Legend
 
-All markers are listed in [`MARKERS.md`](MARKERS.md) – the single source of truth, with the German translation of each marker name. The icon is **always followed by the English text marker**, e.g. `📄 [Study]`, so screen readers can read it.
+All markers are listed in [`MARKERS.md`](MARKERS.md) – the single source of truth, with the German translation of each marker name and its meaning. The icon is **always followed by the English text marker**, e.g. `📄 [Study]`, so screen readers can read it.
 
 We do **not** rate sources with stars or "good/bad" labels – we name the type of source so readers can judge for themselves. Several markers can be combined on one entry.
 

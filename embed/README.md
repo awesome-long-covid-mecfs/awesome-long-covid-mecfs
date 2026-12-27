@@ -16,7 +16,7 @@ A **standalone, reusable web module** that lets other websites, associations and
 ## Start here
 
 - **[INTEGRATION.md](INTEGRATION.md)** – short 3-step guide for website owners (snippet, email, design)
-- **`index.html` – Configurator with live preview and snippet generator:** set texts, colors and features and copy the finished snippet; when hosted publicly, the `embed.js` URL is detected automatically (locally it defaults to the GitHub Pages URL). Can be hosted or handed to site owners together with `embed.js`, `configurator.js`, `embed.css` and `languages.json`.
+- **`index.html` – Configurator with live preview and snippet generator:** set texts, colors and features and copy the finished snippet; when hosted publicly, the `embed.js` URL is detected automatically (locally it defaults to the GitHub Pages URL). Can be hosted or handed to site owners together with `embed.js`, `configurator.js` and `languages.json` (`embed.css` is only needed for strict CSP).
 - `examples/minimal.html` – minimal standalone example
 - `demo-provider/` – realistic example of a third-party site with a home page and `/links` subpage
 
@@ -159,7 +159,7 @@ The short texts are loaded together with the resource list and applied to matchi
 ## Loading performance & freshness
 
 - Default source `raw.githubusercontent.com`: `Access-Control-Allow-Origin: *`, HTTP cache `max-age=300`, ETag and gzip (`links-de.md`: 71 KB → ~24 KB transferred).
-- Only **three** small files are requested initially (`links-<lang>.md`, `MARKERS.md` ~2.6 KB, `embed/languages.json` ~200 B); the optional `data-kurz-url` file is added only when configured (must be CORS-enabled). The other language is loaded on demand when switched.
+- Only **three** small files are requested initially (`links-<lang>.md`, `MARKERS.md` ~3.5 KB, `embed/languages.json` ~200 B); the optional `data-kurz-url` file is added only when configured (must be CORS-enabled). The other language is loaded on demand when switched.
 - `localStorage` cache (5 minutes by default) with **stale-while-revalidate**: cached content renders immediately, background refresh updates it if stale. On network failure the cached version stays visible.
 - `data-source` can point to a CDN such as jsDelivr (`cache-control: public, max-age=604800, s-maxage=43200`).
 

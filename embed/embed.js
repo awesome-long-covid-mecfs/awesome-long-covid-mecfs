@@ -676,15 +676,15 @@
   }
 
   function i18n(lang) {
-    var base = I18N[lang] || I18N[String(lang || '').split('-')[0].toLowerCase()] || I18N.de;
+    var dict = I18N[lang] || I18N[String(lang || '').split('-')[0].toLowerCase()] || I18N.de;
     var globals = typeof globalThis !== 'undefined' ? globalThis : window;
     var custom = globals.AwesomeListConfig && globals.AwesomeListConfig.i18n;
     if (custom && typeof custom === 'object') {
-      var base = String(lang || '').split('-')[0].toLowerCase();
-      var override = custom[lang] || custom[base] || custom['*'];
-      if (override && typeof override === 'object') return Object.assign({}, base, override);
+      var langBase = String(lang || '').split('-')[0].toLowerCase();
+      var override = custom[lang] || custom[langBase] || custom['*'];
+      if (override && typeof override === 'object') return Object.assign({}, dict, override);
     }
-    return base;
+    return dict;
   }
 
   function sourceBase(cfg) {
@@ -912,7 +912,8 @@
   /* ------------------------------- Konfiguration ------------------------------- */
 
   function toBool(v, fallback) {
-    if (v === undefined || v === null || v === '') return fallback;
+    if (v === undefined || v === null) return fallback;
+    if (v === '' || v === true) return true; // kurzes HTML-Attribut data-x entspricht true
     return !/^(0|false|no|off)$/i.test(String(v));
   }
 
