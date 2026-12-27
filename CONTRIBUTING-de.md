@@ -59,7 +59,7 @@ Details: [AGENTS.md](AGENTS.md), [Links (EN)](links-en.md) und die englische [An
 
 ## Die Liste auf der eigenen Website einbinden
 
-Du betreibst eine Selbsthilfegruppe, einen Verein oder ein Projekt? Du kannst die aktuelle Liste auf deiner eigenen Seite bereitstellen, ohne eine Kopie zu pflegen. Der [Konfigurator](embed/index.html) lässt dich Überschrift, Einleitung, Kontaktadresse und Farben mit Live-Vorschau anpassen und erzeugt ein fertiges Snippet; die Links werden immer live aus diesem Repo geladen.
+Du betreibst eine Selbsthilfegruppe, einen Verein oder ein Projekt? Du kannst die aktuelle Liste auf deiner eigenen Seite bereitstellen, ohne eine Kopie zu pflegen. Öffne den öffentlichen [Embed-Konfigurator](https://awesome-long-covid-mecfs.github.io/awesome-long-covid-mecfs/embed/): Dort kannst du Überschrift, Einleitung, Kontaktadresse und Farben mit Live-Vorschau anpassen und ein fertiges Snippet kopieren; die Links werden immer live aus diesem Repo geladen.
 
 - [Kurzanleitung für Website-Betreiber](embed/INTEGRATION.md) · [Dokumentation zur Einbettung](embed/README.md)
 - Wenn du eine eigene Kontaktadresse anzeigst, bitte eine E-Mail-Weiterleitung an `pe44ngedskekdmdq@parse.scitor.io` einrichten, damit Vorschläge weiterhin bei der Pflege ankommen.
