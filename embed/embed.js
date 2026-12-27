@@ -1630,6 +1630,16 @@
       }
       walk(state.data.list.categories);
 
+      // Bei aktivem Filter: Themenverzeichnis ausblenden und zum ersten
+      // Treffer springen, sonst bleibt der Nutzer oben stehen und sieht
+      // das Ergebnis erst nach langem Scrollen.
+      var filtering = !!(q || marker);
+      if (ui.toc) ui.toc.hidden = filtering || !state.cfg.toc;
+      if (filtering && visible > 0) {
+        var firstHit = ui.sections.querySelector('li.al-entry:not([hidden])');
+        if (firstHit) firstHit.scrollIntoView({ block: 'start' });
+      }
+
       if (ui.countNode) {
         ui.countNode.textContent = t('results')
           .replace('{n}', String(visible))
