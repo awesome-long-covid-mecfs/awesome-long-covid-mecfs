@@ -2,13 +2,23 @@
 
 /**
  * Optionaler Browser-Integrationstest über Chrome DevTools Protocol.
- * Voraussetzung: lokaler HTTP-Server im Projektordner und Chrome mit --remote-debugging-port.
+ * Voraussetzung: lokaler HTTP-Server mit Root = embed/ dieses Repos und Chrome mit --remote-debugging-port.
  *
  *   python3 -m http.server 8765 &
  *   google-chrome --headless=new --no-sandbox --disable-gpu --remote-debugging-port=9222 about:blank &
  *   BASE_URL=http://127.0.0.1:8765 CHROME_PORT=9222 node tests/browser.test.js
  */
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const AL = require('../embed.js');
+
+// Erwartete Zahlen dynamisch aus den aktuellen Markdown-Dateien ableiten
+const repoRoot = path.join(__dirname, '..', '..');
+const markers = AL.parseMarkers(fs.readFileSync(path.join(repoRoot, 'MARKERS.md'), 'utf8'));
+const deList = AL.parseMarkdown(fs.readFileSync(path.join(repoRoot, 'links-de.md'), 'utf8'), markers);
+const enList = AL.parseMarkdown(fs.readFileSync(path.join(repoRoot, 'links-en.md'), 'utf8'), markers);
+const studyCount = deList.entries.filter(e => e.markers.includes('Study')).length;
 
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:8765';
 const PORT = process.env.CHROME_PORT || '9222';
@@ -59,7 +69,7 @@ async function main() {
       legalLinks: document.querySelectorAll('#links .al-footer a[href*="impressum"], #links .al-footer a[href*="datenschutz"]').length,
       styleHiddenRule: [...document.styleSheets].some(s => { try { return [...s.cssRules].some(r => r.cssText.includes('[hidden]') && r.cssText.includes('display: none')); } catch(e) { return false; } })
     })`);
-    assert.equal(initial.entries, 191);
+    assert.equal(initial.entries, deList.totalEntries);
     assert.equal(initial.lang, 'de');
     assert.equal(initial.legalLinks, 0);
     assert.ok(initial.styleHiddenRule, '[hidden]-Regel fehlt');
@@ -68,17 +78,17 @@ async function main() {
     await evalJS(`(()=>{const i=document.querySelector('#links .al-search');i.value='Pacing';i.dispatchEvent(new Event('input',{bubbles:true}));})()`);
     await wait(300);
     const found = await evalJS(`document.querySelectorAll('#links li.al-entry:not([hidden])').length`);
-    assert.ok(found > 0 && found < 191, 'Suche filtert nicht: ' + found);
+    assert.ok(found > 0 && found < deList.totalEntries, 'Suche filtert nicht: ' + found);
 
     // Marker-Filter
     await evalJS(`(()=>{const i=document.querySelector('#links .al-search');i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));const s=document.querySelector('#links .al-select');s.value='Study';s.dispatchEvent(new Event('change',{bubbles:true}));})()`);
     await wait(300);
-    assert.equal(await evalJS(`document.querySelectorAll('#links li.al-entry:not([hidden])').length`), 4);
+    assert.equal(await evalJS(`document.querySelectorAll('#links li.al-entry:not([hidden])').length`), studyCount);
 
     // Sprachumschalter
     await evalJS(`(()=>{[...document.querySelectorAll('#links .al-langbar button')].find(b=>b.textContent.includes('English')).click();})()`);
     await wait(2500);
-    assert.equal(await evalJS(`document.querySelectorAll('#links li.al-entry').length`), 98);
+    assert.equal(await evalJS(`document.querySelectorAll('#links li.al-entry').length`), enList.totalEntries);
     assert.equal(await evalJS(`document.querySelector('#links').getAttribute('lang')`), 'en');
 
     // Stale-while-revalidate: abgelaufenen DE-Cache setzen, neu laden, Hintergrund-Update prüfen

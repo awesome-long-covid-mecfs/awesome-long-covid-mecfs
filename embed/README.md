@@ -110,7 +110,7 @@ The easiest way is the [configurator](index.html): try colors, radius and font w
 ## Loading performance & freshness
 
 - Default source `raw.githubusercontent.com`: `Access-Control-Allow-Origin: *`, HTTP cache `max-age=300`, ETag and gzip (`links-de.md`: 71 KB → ~24 KB transferred).
-- Only **two** small files are requested initially (`links-<lang>.md` + `MARKERS.md`, ~2.6 KB). The other language is loaded on demand when switched.
+- Only **three** small files are requested initially (`links-<lang>.md`, `MARKERS.md` ~2.6 KB, `embed/languages.json` ~200 B). The other language is loaded on demand when switched.
 - `localStorage` cache (5 minutes by default) with **stale-while-revalidate**: cached content renders immediately, background refresh updates it if stale. On network failure the cached version stays visible.
 - `data-source` can point to a CDN such as jsDelivr (`cache-control: public, max-age=604800, s-maxage=43200`).
 

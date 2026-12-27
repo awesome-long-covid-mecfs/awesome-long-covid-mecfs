@@ -109,24 +109,24 @@
           <button type="button" data-preset="vereinsblau">Blue</button>
           <button type="button" data-preset="gruen">Green</button>
         </div>
-        <label class="field"><span>Link &amp; accent color</span><div class="color-grid">
-          <input type="text" id="color-link" value="#2563eb"> <input type="color" data-for="color-link" value="#2563eb">
-        </div></label>
-        <label class="field"><span>Card surface</span><div class="color-grid">
-          <input type="text" id="color-surface" value="#ffffff"> <input type="color" data-for="color-surface" value="#ffffff">
-        </div></label>
-        <label class="field"><span>Section background</span><div class="color-grid">
-          <input type="text" id="color-surface-alt" value="#f9fafb"> <input type="color" data-for="color-surface-alt" value="#f9fafb">
-        </div></label>
-        <label class="field"><span>Text color</span><div class="color-grid">
-          <input type="text" id="color-text" value="#111827"> <input type="color" data-for="color-text" value="#111827">
-        </div></label>
-        <label class="field"><span>Muted text / descriptions</span><div class="color-grid">
-          <input type="text" id="color-muted" value="#6b7280"> <input type="color" data-for="color-muted" value="#6b7280">
-        </div></label>
-        <label class="field"><span>Borders</span><div class="color-grid">
-          <input type="text" id="color-border" value="#e5e7eb"> <input type="color" data-for="color-border" value="#e5e7eb">
-        </div></label>
+        <div class="field"><span id="label-color-link">Link &amp; accent color</span><div class="color-grid">
+          <input type="text" id="color-link" value="#2563eb" aria-labelledby="label-color-link"> <input type="color" data-for="color-link" value="#2563eb" aria-label="Pick link and accent color">
+        </div></div>
+        <div class="field"><span id="label-color-surface">Card surface</span><div class="color-grid">
+          <input type="text" id="color-surface" value="#ffffff" aria-labelledby="label-color-surface"> <input type="color" data-for="color-surface" value="#ffffff" aria-label="Pick card surface color">
+        </div></div>
+        <div class="field"><span id="label-color-surface-alt">Section background</span><div class="color-grid">
+          <input type="text" id="color-surface-alt" value="#f9fafb" aria-labelledby="label-color-surface-alt"> <input type="color" data-for="color-surface-alt" value="#f9fafb" aria-label="Pick section background color">
+        </div></div>
+        <div class="field"><span id="label-color-text">Text color</span><div class="color-grid">
+          <input type="text" id="color-text" value="#111827" aria-labelledby="label-color-text"> <input type="color" data-for="color-text" value="#111827" aria-label="Pick text color">
+        </div></div>
+        <div class="field"><span id="label-color-muted">Muted text / descriptions</span><div class="color-grid">
+          <input type="text" id="color-muted" value="#6b7280" aria-labelledby="label-color-muted"> <input type="color" data-for="color-muted" value="#6b7280" aria-label="Pick muted text color">
+        </div></div>
+        <div class="field"><span id="label-color-border">Borders</span><div class="color-grid">
+          <input type="text" id="color-border" value="#e5e7eb" aria-labelledby="label-color-border"> <input type="color" data-for="color-border" value="#e5e7eb" aria-label="Pick border color">
+        </div></div>
         <label class="field"><span>Corner radius (e.g. 12px)</span>
           <input type="text" id="color-radius" value="12px">
         </label>
@@ -149,7 +149,7 @@
             <input type="text" id="cfg-branch" value="main">
           </label>
           <label class="field"><span>Available languages (override of languages.json; Code:Label|…)</span>
-            <input type="text" id="cfg-languages" value="de:🇩🇪 Deutsch|en:🇬🇧 English">
+            <input type="text" id="cfg-languages" value="" placeholder="Default: from languages.json">
           </label>
           <label class="field"><span>Language manifest URL (optional)</span>
             <input type="text" id="cfg-languagesUrl" placeholder="Default: <repo>/embed/languages.json">
@@ -172,7 +172,7 @@
         <h2>Ready-to-use embed snippet</h2>
         <p class="hint">Copy and paste into your own page. It points to the central GitHub URL so updates reach your site automatically.</p>
         <pre><code id="snippet"></code></pre>
-        <div class="btns"><button type="button" class="primary" id="btn-copy">Copy snippet</button><span class="hint" id="copy-status"></span></div>
+        <div class="btns"><button type="button" class="primary" id="btn-copy">Copy snippet</button><span class="hint" id="copy-status" aria-live="polite"></span></div>
       </div>
       <div id="preview"></div>
     </div>
@@ -185,6 +185,7 @@
   var keys = ['lang','title','intro','email','footer','theme','headingLevel','detailMode','repo','branch','languages','languagesUrl','source','cacheTtl','strict'];
   var checks = ['search','filter','toc','langSwitch','expandControls','hideTitle','showDisclaimer'];
   var colorKeys = ['link','surface','surface-alt','text','muted','border','radius','font'];
+  var safeColorKeys = ['link','surface','surface-alt','text','muted','border'];
   var DEFAULTS = {
     link:'#2563eb','surface':'#ffffff','surface-alt':'#f9fafb','text':'#111827','muted':'#6b7280','border':'#e5e7eb','radius':'12px','font':''
   };
@@ -194,13 +195,95 @@
     vereinsblau: { theme:'light', link:'#175b9c', surface:'#ffffff', 'surface-alt':'#eef4fb', text:'#1f2937', muted:'#4b5563', border:'#cbd9e8', radius:'8px', font:'' },
     gruen: { theme:'light', link:'#216b54', surface:'#ffffff', 'surface-alt':'#f4f7f4', text:'#20332b', muted:'#55685f', border:'#d5e2da', radius:'12px', font:'' }
   };
-  // Public permanent URL of the module (after integration into the GitHub repo under /embed/).
-  // When opened locally, use this default; when hosted publicly, auto-detect its own URL.
   var DEFAULT_EMBED_URL = 'https://awesome-long-covid-mecfs.github.io/awesome-long-covid-mecfs/embed/embed.js';
   var isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
   var detected = (document.querySelector('script[src*="embed.js"]') || {}).src || new URL('embed.js', location.href).href;
   var embedUrl = isLocal ? DEFAULT_EMBED_URL : detected;
   document.getElementById('cfg-embedUrl').value = embedUrl;
+
+  // Nur sichere CSS-Werte ins generierte <style> lassen (kein </style>-Injection)
+  function sanitizeColor(k, v) {
+    v = String(v || '').trim();
+    if (/^#[0-9a-f]{3}$|^#[0-9a-f]{6}$/i.test(v)) return v;
+    if (/^(rgb|hsl)a?\(\s*[\d.,%\s]+\)$/i.test(v)) return v;
+    if (/^[a-z]{3,20}$/i.test(v)) return v.toLowerCase();
+    return '';
+  }
+  function sanitizeValue(k, v) {
+    v = String(v || '').trim();
+    if (!v || /[<>{}\\;]/.test(v)) return '';
+    if (safeColorKeys.indexOf(k) >= 0) return sanitizeColor(k, v);
+    if (k === 'radius') return /^\d+(\.\d+)?(px|em|rem|%)?$|^0$/.test(v) ? v : '';
+    if (k === 'font') return /^[\w\s,"'\-]+$/.test(v) ? v : '';
+    return '';
+  }
+  function shade(hex, factor) {
+    var m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex || '');
+    if (!m) return hex;
+    var h = m[1].length === 3 ? m[1].split('').map(function (c) { return c + c; }).join('') : m[1];
+    var out = '#';
+    for (var i = 0; i < 6; i += 2) {
+      var n = Math.round(parseInt(h.slice(i, i + 2), 16) * factor);
+      out += ('0' + Math.max(0, Math.min(255, n)).toString(16)).slice(-2);
+    }
+    return out;
+  }
+  function tint(hex, ratio) {
+    var m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex || '');
+    if (!m) return '#eff6ff';
+    var h = m[1].length === 3 ? m[1].split('').map(function (c) { return c + c; }).join('') : m[1];
+    var out = '#';
+    for (var i = 0; i < 6; i += 2) {
+      var n = Math.round(parseInt(h.slice(i, i + 2), 16) * ratio + 255 * (1 - ratio));
+      out += ('0' + Math.max(0, Math.min(255, n)).toString(16)).slice(-2);
+    }
+    return out;
+  }
+  function safeColors() {
+    var out = {};
+    colorKeys.forEach(function (k) { out[k] = sanitizeValue(k, val('color-' + k)); });
+    return out;
+  }
+  function derivedColors(colors) {
+    var link = safeColorKeys.indexOf('link') >= 0 ? colors.link : DEFAULTS.link;
+    var out = {};
+    if (colors.link && colors.link !== DEFAULTS.link) {
+      out['link-hover'] = shade(colors.link, 0.8);
+      out['accent'] = colors.link;
+      out['accent-soft'] = tint(colors.link, 0.12);
+    }
+    return out;
+  }
+  var VAR_MAP = { link:'--al-link','link-hover':'--al-link-hover', surface:'--al-surface','surface-alt':'--al-surface-alt', text:'--al-text', muted:'--al-muted', border:'--al-border', radius:'--al-radius', font:'--al-font', accent:'--al-accent','accent-soft':'--al-accent-soft' };
+
+  // Sprachliste aus languages.json laden (Single Source of Truth)
+  var manifestLanguages = '';
+  function manifestUrl() {
+    var custom = val('cfg-languagesUrl');
+    if (custom) return custom;
+    return new URL('languages.json', embedUrl).href;
+  }
+  function loadLanguagesFromManifest() {
+    fetch(manifestUrl(), { cache: 'default' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (arr) {
+      if (!Array.isArray(arr) || !arr.length) return;
+      manifestLanguages = arr.map(function (m) {
+        return m.code + ':' + (m.flag ? m.flag + ' ' : '') + m.label;
+      }).join('|');
+      var sel = document.getElementById('cfg-lang');
+      var current = sel.value;
+      sel.textContent = '';
+      arr.forEach(function (m) {
+        var opt = document.createElement('option');
+        opt.value = m.code;
+        opt.textContent = (m.flag ? m.flag + ' ' : '') + m.label + ' (' + m.file + ')';
+        sel.append(opt);
+      });
+      if ([].some.call(sel.options, function (o) { return o.value === current; })) sel.value = current;
+      else sel.value = [].some.call(sel.options, function (o) { return o.value === 'en'; }) ? 'en' : arr[0].code;
+      if (!document.getElementById('cfg-languages').value) document.getElementById('cfg-languages').value = manifestLanguages;
+      apply(false);
+    }).catch(function () {});
+  }
 
   document.querySelectorAll('input[type="color"][data-for]').forEach(function (picker) {
     picker.addEventListener('input', function () {
@@ -234,35 +317,27 @@
     cfg.target = '#preview';
     return cfg;
   }
-  function readColors() {
-    var out = {};
-    colorKeys.forEach(function (k) {
-      var v = val('color-' + k);
-      if (v && v !== DEFAULTS[k]) out[k] = v;
-    });
-    return out;
-  }
-  function cssVars(colors) {
-    var map = { link:'--al-link', surface:'--al-surface', 'surface-alt':'--al-surface-alt', text:'--al-text', muted:'--al-muted', border:'--al-border', radius:'--al-radius', font:'--al-font' };
-    var lines = [];
-    colorKeys.forEach(function (k) { if (colors[k]) lines.push('      ' + map[k] + ': ' + colors[k] + ';'); });
-    return lines;
-  }
   function buildSnippet(cfg, colors, url) {
     var lines = [];
-    var css = cssVars(colors);
+    var derived = derivedColors(colors);
+    var css = [];
+    Object.keys(VAR_MAP).forEach(function (k) {
+      var v = Object.prototype.hasOwnProperty.call(derived, k) ? derived[k] : colors[k];
+      if (v && v !== DEFAULTS[k]) css.push('      ' + VAR_MAP[k] + ': ' + v + ';');
+    });
     if (css.length) {
-      lines.push('<style>');
-      lines.push('  #awesome-list {');
+      lines.push('<style>', '  #awesome-list {');
       lines.push.apply(lines, css);
-      lines.push('  }');
-      lines.push('</' + 'style>');
+      lines.push('  }', '</' + 'style>');
     }
     lines.push('<div id="awesome-list"></div>');
-    lines.push('<script src="' + esc(url) + '"');
+    lines.push('<script src="' + esc(url) + '"', '        data-target="#awesome-list"');
     Object.keys(cfg).forEach(function (k) {
-      if (k === 'target') { lines.push('        data-target="#awesome-list"'); return; }
+      if (k === 'target') return;
       if (k === 'source' && !cfg.source) return;
+      if (k === 'languages' && (!cfg.languages || cfg.languages === manifestLanguages)) return;
+      if (k === 'languagesUrl' && !cfg.languagesUrl) return;
+      if (k === 'lang' && !cfg.lang) return;
       var v = cfg[k];
       if (v === '' || v === null || v === undefined) return;
       lines.push('        ' + attrName(k) + '="' + esc(v) + '"');
@@ -272,52 +347,43 @@
   }
   function apply(force) {
     var cfg = readConfig();
-    var colors = readColors();
+    var colors = safeColors();
     var url = val('cfg-embedUrl') || embedUrl;
     document.getElementById('snippet').textContent = buildSnippet(cfg, colors, url);
 
     var host = document.getElementById('preview');
-    var vars = {
-      link:'--al-link','surface':'--al-surface','surface-alt':'--al-surface-alt',
-      text:'--al-text','muted':'--al-muted','border':'--al-border','radius':'--al-radius','font':'--al-font'
-    };
-    colorKeys.forEach(function (k) {
-      host.style.setProperty(vars[k], val('color-' + k) || (DEFAULTS[k] === '' ? '' : DEFAULTS[k]));
+    var derived = derivedColors(colors);
+    Object.keys(VAR_MAP).forEach(function (k) {
+      var v = Object.prototype.hasOwnProperty.call(derived, k) ? derived[k] : (colors[k] || (DEFAULTS[k] === '' ? '' : DEFAULTS[k]));
+      host.style.setProperty(VAR_MAP[k], v);
     });
     if (host._awesomeList) host._awesomeList.destroy();
     host.textContent = '';
     var fake = document.createElement('script');
     Object.keys(cfg).forEach(function (k) { fake.setAttribute(attrName(k), String(cfg[k])); });
-    var parsed = AwesomeList.create(host, AwesomeList.normalizeConfig(readConfigFromAttrs(fake)));
+    var parsed = AwesomeList.create(host, AwesomeList.readConfig(fake, null));
     if (force) parsed.reload();
   }
-  function readConfigFromAttrs(node) {
-    var cfg = {};
-    Object.keys(AwesomeList.DEFAULTS).forEach(function (k) { cfg[k] = AwesomeList.DEFAULTS[k]; });
-    for (var i = 0; i < node.attributes.length; i++) {
-      var a = node.attributes[i];
-      if (!a.name.startsWith('data-')) continue;
-      var key = a.name.slice(5).replace(/-([a-z])/g, function (_, c) { return c.toUpperCase(); });
-      if (key in cfg) cfg[key] = a.value;
-    }
-    cfg.cacheTtl = parseInt(cfg.cacheTtl, 10) || 0;
-    ['search','filter','toc','langSwitch','expandControls','hideTitle','showDisclaimer','strict'].forEach(function (k) { cfg[k] = cfg[k] !== false && cfg[k] !== 'false'; });
-    return AwesomeList.normalizeConfig(cfg);
-  }
   document.getElementById('btn-copy').addEventListener('click', function () {
+    var status = document.getElementById('copy-status');
+    if (!navigator.clipboard || !navigator.clipboard.writeText) {
+      status.textContent = 'Copy failed – please select manually';
+      return;
+    }
     navigator.clipboard.writeText(document.getElementById('snippet').textContent).then(function () {
-      document.getElementById('copy-status').textContent = 'Copied ✓';
-      setTimeout(function () { document.getElementById('copy-status').textContent = ''; }, 2000);
+      status.textContent = 'Copied ✓';
+      setTimeout(function () { status.textContent = ''; }, 2000);
     }).catch(function () {
-      document.getElementById('copy-status').textContent = 'Copy failed – please select manually';
+      status.textContent = 'Copy failed – please select manually';
     });
   });
   document.querySelectorAll('input, select, textarea').forEach(function (field) {
-    if (field.type === 'color' || field.id === 'cfg-embedUrl') return;
+    if (field.type === 'color') return;
     field.addEventListener('change', function () { apply(false); });
   });
   function start() {
     if (!window.AwesomeList) { setTimeout(start, 50); return; }
+    loadLanguagesFromManifest();
     apply(false);
   }
   start();

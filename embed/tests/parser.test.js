@@ -86,11 +86,14 @@ const cfg = AL.normalizeConfig({ lang: 'fr', languages: 'de:DE|en:EN|fr:FR', fil
 assert.equal(cfg.lang, 'fr');
 assert.equal(cfg.languageList.length, 3);
 assert.equal(cfg.files.fr, 'links-fr.md');
-const cfgFallback = AL.normalizeConfig({ lang: 'xx', languages: 'en:EN|de:DE' });
+const cfgFallback = AL.normalizeConfig({ lang: 'INVALID', languages: 'en:EN|de:DE' });
 assert.equal(cfgFallback.lang, 'en');
-const cfgBad = AL.normalizeConfig({ lang: 'xx', languages: 'invalid' });
+const cfgBad = AL.normalizeConfig({ lang: 'INVALID', languages: 'invalid' });
 assert.equal(cfgBad.lang, 'de');
 assert.equal(cfgBad.languageList.length, 2);
+// Sprachcode aus languages.json (z. B. fr) darf den Fallback-String verlassen
+assert.equal(AL.normalizeConfig({ lang: 'fr', languages: 'de:DE|en:EN' }).lang, 'fr');
+assert.deepEqual(AL.DEFAULTS.files, { markers: 'MARKERS.md' });
 
 // URL mit Klammern im Titel-Link
 const paren = AL.parseMarkdown('## Test\n\n- **[Beispiel (2025)](https://en.wikipedia.org/wiki/Foo_(bar))** — Beschreibung. 📄 [Study]\n', markerData);

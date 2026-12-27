@@ -39,7 +39,7 @@
     repo: SOURCE_REPO,
     branch: SOURCE_BRANCH,
     source: '',                 // Basis-URL; leer => raw.githubusercontent.com/<repo>/<branch>
-    files: { de: 'links-de.md', en: 'links-en.md', markers: 'MARKERS.md' },
+    files: { markers: 'MARKERS.md' }, // Sprachdateien: Manifest languages.json, Override via data-files-<code>
     target: '',                 // CSS-Selector; leer => direkt nach dem <script>-Tag einfügen
     title: '',                  // eigene Überschrift; leer => H1 aus der Markdown-Datei
     intro: '',                  // eigener Einleitungstext (Simple Markdown: **fett**, [Text](URL))
@@ -733,7 +733,7 @@
 
     // Manifest laden (tiny, cached) -> Dateiname und Sprachliste aus einer Quelle
     var promise = Promise.all([
-      fetchText(markersUrl, cfg.timeout, cfg.cacheTtl === 0),
+      fetchText(markersUrl, cfg.timeout, cfg.cacheTtl === 0).catch(function () { return ''; }),
       loadManifest(cfg, force)
     ]).then(function (pre) {
       var manifest = pre[1];
@@ -800,7 +800,10 @@
     cfg.files = Object.assign({}, DEFAULTS.files, cfg.files || {});
     cfg.languageList = parseLanguages(cfg.languages);
     var available = cfg.languageList.map(function (l) { return l.code; });
-    if (available.indexOf(cfg.lang) < 0) cfg.lang = available[0];
+    // Syntaktisch gültiger Sprachcode darf auch aus languages.json kommen (z. B. fr)
+    if (available.indexOf(cfg.lang) < 0 && !/^[a-z]{2,3}(-[a-zA-Z]{2,4})?$/.test(String(cfg.lang || ''))) {
+      cfg.lang = available[0];
+    }
     return cfg;
   }
 
@@ -1042,7 +1045,8 @@
     }
 
     function applyData(data) {
-      var saved = state.data ? captureUiState() : null;
+      var saved = (state.data && !state.skipRestoreOnce) ? captureUiState() : null;
+      state.skipRestoreOnce = false;
       state.data = data;
       if (state.cfg.strict && data.list.issues && data.list.issues.length && typeof console !== 'undefined' && console.warn) {
         console.warn('[AwesomeList] Ungestützte Markdown-Zeilen (' + data.lang + '):', data.list.issues);
@@ -1397,7 +1401,9 @@
             class: 'al-btn', type: 'button', text: t('resetFilter'),
             onClick: function () {
               state.search = ''; state.marker = '';
+              state.skipRestoreOnce = true;
               applyData(state.data);
+              if (ui.searchInput) ui.searchInput.focus();
             }
           })
         ]);
@@ -1480,6 +1486,7 @@
   return {
     VERSION: VERSION,
     DEFAULTS: DEFAULTS,
+    FALLBACK_MARKERS: FALLBACK_MARKERS,
     readConfig: readConfig,
     normalizeConfig: normalizeConfig,
     parseLanguages: parseLanguages,

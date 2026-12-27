@@ -13,10 +13,10 @@ A fictional association website (`ME/CFS Selbsthilfe Nord e.V.`) demonstrating h
 
 ## Run locally
 
-In `/home/max/Coding/awesomelist-web`:
+Im Ordner `embed/` dieses Repos:
 
 ```bash
-python3 -m http.server 8000
+cd embed && python3 -m http.server 8000
 ```
 
 Then open:

@@ -10,7 +10,7 @@ Publish the curated link list on your own website without maintaining a copy. Th
 
 ## Easiest way: use the configurator
 
-Open the [configurator](index.html) (locally or from the hosted `embed/` folder): set your heading, intro, email, colors and features with a **live preview**, then copy the ready-to-use snippet. The `embed.js` URL is detected automatically.
+Open the [configurator](https://awesome-long-covid-mecfs.github.io/awesome-long-covid-mecfs/embed/) (or `index.html` locally): set your heading, intro, email, colors and features with a **live preview**, then copy the ready-to-use snippet. When hosted publicly, the `embed.js` URL is detected automatically; locally it defaults to the GitHub Pages URL.
 
 Or write the snippet by hand:
 

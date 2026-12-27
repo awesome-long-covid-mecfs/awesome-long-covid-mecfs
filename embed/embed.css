@@ -3,8 +3,8 @@
  *
  * Normalerweise injiziert embed.js die Basis-Styles selbst (ein Script-Tag genügt).
  * Für Websites mit strenger CSP (style-src 'self' ohne 'unsafe-inline'):
- *   <link rel="stylesheet" href="https://DEINE-DOMAIN/awesomelist-web/embed.css">
- *   <script src="https://DEINE-DOMAIN/awesomelist-web/embed.js" data-inject-css="false" ... defer></script>
+ *   <link rel="stylesheet" href="https://awesome-long-covid-mecfs.github.io/awesome-long-covid-mecfs/embed/embed.css">
+ *   <script src="https://awesome-long-covid-mecfs.github.io/awesome-long-covid-mecfs/embed/embed.js" data-inject-css="false" ... defer></script>
  *
  * Eigene Anpassungen: CSS-Variablen --al-* auf dem Container oder .al-root überschreiben.
  */
