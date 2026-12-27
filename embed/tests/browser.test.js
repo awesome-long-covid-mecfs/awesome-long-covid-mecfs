@@ -243,6 +243,46 @@ async function main() {
     assert.equal(zz.langbar, 2);
     await evalJS(`document.getElementById('zz-test')._inst.destroy(); document.getElementById('zz-test').remove();`);
 
+    // Review #1: Fehler-Fallback-Link (en -> Root, de-DE -> links-de.html)
+    for (const [lang, expected] of [['en', 'https://awesome-long-covid-mecfs.github.io/awesome-long-covid-mecfs/'], ['de-DE', 'https://awesome-long-covid-mecfs.github.io/awesome-long-covid-mecfs/links-de.html']]) {
+      await evalJS(`(()=>{
+        const s=document.createElement('script');
+        s.setAttribute('data-lang','${lang}'); s.setAttribute('data-source','http://127.0.0.1:1/nope');
+        s.setAttribute('data-cache-ttl','0'); s.setAttribute('data-timeout','1500');
+        const h=document.createElement('div'); h.id='err-test'; document.body.append(h);
+        h._inst=AwesomeList.create(h, AwesomeList.readConfig(s, null));
+      })()`);
+      let href = '';
+      for (let t = 0; t < 12; t++) {
+        href = await evalJS(`document.querySelector('#err-test .al-error-link')?.getAttribute('href') || ''`);
+        if (href) break;
+        await wait(400);
+      }
+      assert.equal(href, expected, 'Falscher Fehler-Link für ' + lang);
+      await evalJS(`document.getElementById('err-test')._inst.destroy(); document.getElementById('err-test').remove();`);
+    }
+
+    // Review #2: data-languages-Override bestimmt die geladene Datei
+    await evalJS(`(()=>{
+      const s=document.createElement('script');
+      s.setAttribute('data-lang','fr'); s.setAttribute('data-languages','fr:Français');
+      s.setAttribute('data-files-fr','links-de.md'); s.setAttribute('data-cache-ttl','0');
+      const h=document.createElement('div'); h.id='override-test'; document.body.append(h);
+      h._inst=AwesomeList.create(h, AwesomeList.readConfig(s, null));
+    })()`);
+    let ov = null;
+    for (let t = 0; t < 12; t++) {
+      ov = await evalJS(`(()=>{const h=document.getElementById('override-test');return {
+        lang:h.getAttribute('lang'), entries:h.querySelectorAll('li.al-entry').length,
+        bar:[...h.querySelectorAll('.al-langbar > *')].map(x=>x.textContent)};})()`);
+      if (ov.entries === deList.totalEntries) break;
+      await wait(500);
+    }
+    assert.equal(ov.entries, deList.totalEntries);
+    assert.equal(ov.lang, 'fr');
+    assert.equal(ov.bar.length, 0, 'Einzelne Sprache benötigt keinen Umschalter');
+    await evalJS(`document.getElementById('override-test')._inst.destroy(); document.getElementById('override-test').remove();`);
+
     await send('Emulation.setEmulatedMedia', { features: [] });
 
     assert.deepEqual(errors, [], 'Browser-Konsolenfehler: ' + errors.join('; '));

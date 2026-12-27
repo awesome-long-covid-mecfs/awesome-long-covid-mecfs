@@ -1,6 +1,6 @@
 /*!
  * Awesome Long COVID & ME/CFS Resources – Embed Widget
- * Version 1.0.0
+ * Version 1.1.0
  *
  * Einbindung (eine Zeile, kein Build, keine externen Abhängigkeiten):
  *   <div id="awesome-list"></div>
@@ -96,7 +96,7 @@
       langHint: 'Ressourcen in anderen Ländern/Sprachen',
       loading: 'Linkliste wird geladen …',
       errorTitle: 'Die Linkliste konnte nicht geladen werden.',
-      errorHint: 'Bitte prüfe die Verbindung oder versuche es erneut. Die aktuell gepflegte Liste findest du auch direkt im GitHub-Projekt.',
+      errorHint: 'Bitte prüfe die Verbindung oder versuche es erneut. Die aktuell gepflegte Liste findest du auch direkt auf der Projektwebsite.',
       retry: 'Erneut laden',
       legendIcon: 'Icon',
       legendMarker: 'Kennzeichnung',
@@ -144,7 +144,7 @@
       langHint: 'Resources in other countries/languages',
       loading: 'Loading resource list …',
       errorTitle: 'The resource list could not be loaded.',
-      errorHint: 'Please check your connection and try again. The current list is also available directly in the GitHub project.',
+      errorHint: 'Please check your connection and try again. The current list is also available on the project website.',
       retry: 'Try again',
       legendIcon: 'Icon',
       legendMarker: 'Marker',
@@ -800,9 +800,10 @@
     ]).then(function (pre) {
       var manifest = pre[1];
       var kurzData = pre[2] || {};
-      var availableCodes = manifest ? manifest.map(function (m) { return m.code; }) : cfg.languageList.map(function (l) { return l.code; });
+      var baseCodes = manifest ? manifest.map(function (m) { return m.code; }) : cfg.languageList.map(function (l) { return l.code; });
+      var availableCodes = cfg.languagesExplicit ? cfg.languageList.map(function (l) { return l.code; }) : baseCodes;
       var effectiveLang = availableCodes.indexOf(lang) >= 0 ? lang : availableCodes[0];
-      var entry = manifest && manifest.find(function (m) { return m.code === effectiveLang; });
+      var entry = manifest && manifest.find(function (m) { return m.code === effectiveLang && availableCodes.indexOf(m.code) >= 0; });
       var file = (cfg.files && cfg.files[effectiveLang]) || (entry && entry.file) || ('links-' + effectiveLang + '.md');
       var baseUrl = base + '/' + file.replace(/^\/+/, '');
       return fetchText(baseUrl, cfg.timeout, cfg.cacheTtl === 0).then(function (listText) {
@@ -896,7 +897,7 @@
     if (MEM[key]) return MEM[key];
     if (cfg.cacheTtl > 0) {
       var c = cacheRead(cacheKey(lang, cfg));
-      if (c && c.list && Array.isArray(c.list.categories) && c.markers && Array.isArray(c.markers.order) && c.markers.byKey) {
+      if (c && c.list && Array.isArray(c.list.categories) && Array.isArray(c.list.entries) && c.markers && Array.isArray(c.markers.order) && c.markers.byKey) {
         MEM[key] = c; return c;
       }
     }
@@ -944,7 +945,7 @@
         if (key === 'files') continue;
         var val = attrs[i].value;
         if (/^files[A-Z]/.test(key)) {
-          cfg.files[key.slice(6).toLowerCase()] = val;
+          cfg.files[key.slice(5).toLowerCase()] = val;
         } else if (['search', 'filter', 'toc', 'langSwitch', 'expandControls', 'injectCss', 'hideTitle', 'showDisclaimer', 'strict'].indexOf(key) >= 0) {
           cfg[key] = toBool(val, cfg[key]);
         } else if (key === 'cacheTtl' || key === 'timeout') {
@@ -1079,6 +1080,11 @@
       return walk(state.data.list.categories);
     }
 
+    function upstreamUrl() {
+      var code = state.lang.split('-')[0].toLowerCase();
+      return code === 'en' ? UPSTREAM_SITE : (UPSTREAM_SITE + 'links-' + code + '.html');
+    }
+
     function openAnchor(id, scroll) {
       var node = document.getElementById(id);
       if (!node || !container.contains(node)) return false;
@@ -1097,7 +1103,7 @@
     function buildShell() {
       ui.header = el('header', { class: 'al-header' });
       ui.toolbar = el('div', { class: 'al-toolbar' });
-      ui.status = el('div', { class: 'al-status' });
+      ui.status = el('div', { class: 'al-status', 'aria-live': 'polite', role: 'status' });
       ui.layout = el('div', { class: 'al-layout' });
       ui.toc = el('nav', { class: 'al-toc', ariaLabel: t('tocTitle') });
       ui.sections = el('div', { class: 'al-sections' });
@@ -1110,6 +1116,7 @@
     function renderStatus(kind) {
       ui.status.textContent = '';
       ui.status.hidden = false;
+      ui.status.setAttribute('role', kind === 'error' ? 'alert' : 'status');
       ui.toolbar.hidden = true;
       ui.layout.hidden = true;
       ui.legend.hidden = true;
@@ -1121,7 +1128,7 @@
           el('p', { class: 'al-strong', text: t('errorTitle') }),
           el('p', { text: t('errorHint') }),
           el('a', {
-            href: UPSTREAM_SITE + 'links-' + state.lang + '.html',
+            href: upstreamUrl(),
             text: t('upstreamSite'), rel: 'noopener noreferrer', target: '_blank',
             class: 'al-error-link'
           }),

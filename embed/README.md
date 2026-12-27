@@ -63,10 +63,6 @@ All options are set as `data-*` attributes on the `<script>` tag (or on the targ
 | `data-kurz-url` / `data-kurz-format` | – / `json` | Optional CORS-enabled URL with hand-written short texts (JSON `{url: text}` or CSV `URL,Titel,Kurztext,Status` with `Status=von-hand`), applied by entry URL |
 | `data-text-toggle` | `false` | Opt-in button to switch between full and short descriptions |
 | `data-theme-toggle` | `false` | Opt-in button to cycle through `auto/light/dark/superdark` |
-| `data-text-toggle` | `false` | Show a button to toggle between full and short text descriptions |
-| `data-theme-toggle` | `false` | Show a button to toggle between display modes (auto/light/dark/superdark) |
-| `data-kurz-url` | – | URL to a file with manual short texts (JSON: `{url: kurztext}` or CSV) |
-| `data-kurz-format` | `json` | Format of the kurz-url file: `json` or `csv` |
 | `data-cache-ttl` | `300` | Cache duration in seconds in `localStorage` (`0` = no local cache and `cache: 'no-cache'` for immediate freshness) |
 | `data-strict` | `false` | Log unsupported/unexpected Markdown lines via `console.warn` (early detection of format changes in the repo) |
 | `data-timeout` | `15000` | Network timeout in ms |
@@ -193,8 +189,11 @@ GitHub Pages serves `Access-Control-Allow-Origin: *` and `cache-control: max-age
 
 ## Tests
 
+In `embed/` als Arbeitsverzeichnis:
+
 ```bash
 node --check embed.js
+node --check configurator.js
 node tests/parser.test.js
 node tests/parity.test.js
 node tests/configurator.test.js

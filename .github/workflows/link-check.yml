@@ -39,6 +39,7 @@ jobs:
       - name: Embed-Tests ausfuehren
         run: |
           node --check embed/embed.js
+          node --check embed/configurator.js
           node embed/tests/parser.test.js
           node embed/tests/parity.test.js
           node embed/tests/configurator.test.js
