@@ -948,7 +948,10 @@
         var val = attrs[i].value;
         if (/^files[A-Z]/.test(key)) {
           cfg.files[key.slice(5).toLowerCase()] = val;
-        } else if (['search', 'filter', 'toc', 'langSwitch', 'expandControls', 'injectCss', 'hideTitle', 'showDisclaimer', 'strict', 'textToggle', 'themeToggle', 'defaultOpen'].indexOf(key) >= 0) {
+        } else if (key === 'defaultOpen') {
+          // 'first' = nur die erste Top-Level-Kategorie offen, sonst Boolean.
+          cfg[key] = val === 'first' ? 'first' : toBool(val, cfg[key]);
+        } else if (['search', 'filter', 'toc', 'langSwitch', 'expandControls', 'injectCss', 'hideTitle', 'showDisclaimer', 'strict', 'textToggle', 'themeToggle'].indexOf(key) >= 0) {
           cfg[key] = toBool(val, cfg[key]);
         } else if (key === 'cacheTtl' || key === 'timeout') {
           cfg[key] = parseInt(val, 10) || 0;
@@ -1101,9 +1104,15 @@
       return true;
     }
     function openFromHash(scroll) {
-      var id = location.hash.slice(1);
-      // Nur eigene Kategorie-Anker behandeln, nicht Host-Anker wie #preview
-      if (/^al\d+-kat-/.test(id)) openAnchor(id, scroll);
+      var raw = location.hash.slice(1);
+      if (!raw) return;
+      var id;
+      try { id = decodeURIComponent(raw); } catch (e) { id = raw; }
+      // Interne Widget-Anker (al1-kat-…) direkt öffnen.
+      if (/^al\d+-kat-/.test(id)) { openAnchor(id, scroll); return; }
+      // Legacy-Anker der generierten Vereinsseiten (#kat-…) über Titel/ID
+      // auflösen, damit alte Lesezeichen und Verweise weiter funktionieren.
+      if (/^kat-/.test(id)) { openCategoryByAnchor(id.slice(4)); }
     }
 
     function buildShell() {
@@ -1522,11 +1531,11 @@
       for (var j = 0; j < fulls.length; j++) fulls[j].hidden = short;
     }
 
-    function buildCategory(node, isTop, parentTitle) {
+    function buildCategory(node, isTop, parentTitle, isFirstTop) {
       var details = el('details', {
         class: isTop ? 'al-cat' : 'al-subcat',
         id: domId(node.id),
-        open: Boolean(state.cfg.defaultOpen)
+        open: state.cfg.defaultOpen === true || (state.cfg.defaultOpen === 'first' && isFirstTop)
       });
       var summary = el('summary', {}, [
         el('span', { class: 'al-cat-name', text: node.title }),
@@ -1569,7 +1578,7 @@
         ui.sections.append(el('p', { class: 'al-empty', text: t('noResults') }));
         return;
       }
-      cats.forEach(function (node) { ui.sections.append(buildCategory(node, true)); });
+      cats.forEach(function (node, i) { ui.sections.append(buildCategory(node, true, '', i === 0)); });
       if (state.cfg.expandControls) {
         ui.sections.append(el('div', { class: 'al-controls al-controls--bottom' }, [
           el('button', { class: 'al-btn', type: 'button', text: t('expandAll'), onClick: function () { setAllOpen(true); } }),
