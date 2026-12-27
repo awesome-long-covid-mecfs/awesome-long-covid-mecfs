@@ -16,7 +16,7 @@ A **standalone, reusable web module** that lets other websites, associations and
 ## Start here
 
 - **[INTEGRATION.md](INTEGRATION.md)** – short 3-step guide for website owners (snippet, email, design)
-- **`index.html` – Configurator with live preview and snippet generator:** set texts, colors and features and copy the finished snippet; the `embed.js` URL is detected automatically. Can be hosted or handed to site owners together with `embed.js` / `embed.css`.
+- **`index.html` – Configurator with live preview and snippet generator:** set texts, colors and features and copy the finished snippet; when hosted publicly, the `embed.js` URL is detected automatically (locally it defaults to the GitHub Pages URL). Can be hosted or handed to site owners together with `embed.js` / `embed.css`.
 - `examples/minimal.html` – minimal standalone example
 - `demo-provider/` – realistic example of a third-party site with a home page and `/links` subpage
 
@@ -39,7 +39,7 @@ All options are set as `data-*` attributes on the `<script>` tag (or on the targ
 | Attribute | Default | Meaning |
 |---|---|---|
 | `data-target` | – | CSS selector of the container; empty → insert before the script tag |
-| `data-lang` | `de` | **Start language** (must be listed in `data-languages`, e.g. `en`) |
+| `data-lang` | `de` | **Start language**: a code from `languages.json` or `data-languages` (e.g. `en`, `fr`) |
 | `data-languages` | from [`languages.json`](languages.json) (fallback `de:🇩🇪 Deutsch\|en:🇬🇧 English`) | Override the available languages as `Code:Label`, separated by `\|` |
 | `data-files-<code>` | from [`languages.json`](languages.json) (`links-<code>.md`) | Override the filename for a language, e.g. `data-files-fr="links-fr.md"` |
 | `data-languages-url` | `<repo>/embed/languages.json` | Direct URL to the language manifest (for custom hosting) |
@@ -129,7 +129,7 @@ The central URL after integration into the repository is:
 https://awesome-long-covid-mecfs.github.io/awesome-long-covid-mecfs/embed/embed.js
 ```
 
-GitHub Pages serves `Access-Control-Allow-Origin: *` and `cache-control: max-age=600`. Files without front matter in `embed/` are copied verbatim; no `_config.yml` change is needed. When this one file is updated, every embedding site receives the update automatically; link content always comes live from `links-<lang>.md` / `MARKERS.md`.
+GitHub Pages serves `Access-Control-Allow-Origin: *` and `cache-control: max-age=600`. Files without front matter in `embed/` are copied verbatim; `embed/tests` is excluded from the site build via `_config.yml`. When this one file is updated, every embedding site receives the update automatically; link content always comes live from `links-<lang>.md` / `MARKERS.md`.
 
 ## Privacy & Content-Security-Policy
 
@@ -144,9 +144,11 @@ GitHub Pages serves `Access-Control-Allow-Origin: *` and `cache-control: max-age
 ```bash
 node --check embed.js
 node tests/parser.test.js
+node tests/parity.test.js
+node tests/configurator.test.js
 ```
 
-Unit tests cover the parser, URLs, config normalization and format diagnostics with offline fixtures. The optional `tests/browser.test.js` checks cache refresh, search, filter, language switching and XSS safety over Chrome DevTools Protocol.
+Unit tests cover the parser, URLs, config normalization, format diagnostics, MARKERS/CSS parity and snippet sanitization with offline fixtures. The optional `tests/browser.test.js` checks cache refresh, search, filter reset, language switching and XSS safety over Chrome DevTools Protocol (requires a local server rooted at `embed/` and Chrome with `--remote-debugging-port=9222`).
 
 ## Licence & notice
 

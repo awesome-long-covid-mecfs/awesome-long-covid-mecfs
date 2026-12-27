@@ -13,7 +13,7 @@ A fictional association website (`ME/CFS Selbsthilfe Nord e.V.`) demonstrating h
 
 ## Run locally
 
-Im Ordner `embed/` dieses Repos:
+Vom Repository-Root aus:
 
 ```bash
 cd embed && python3 -m http.server 8000

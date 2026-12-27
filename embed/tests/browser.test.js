@@ -80,6 +80,17 @@ async function main() {
     const found = await evalJS(`document.querySelectorAll('#links li.al-entry:not([hidden])').length`);
     assert.ok(found > 0 && found < deList.totalEntries, 'Suche filtert nicht: ' + found);
 
+    // Filter-Reset (Review #3): Suchfeld wird tatsächlich geleert
+    await evalJS(`(()=>{const i=document.querySelector('#links .al-search');i.value='ZZZZ_NO_MATCH_123';i.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+    await wait(300);
+    const reset = await evalJS(`(()=>{
+      const btn=[...document.querySelectorAll('#links .al-empty button')].find(b=>b.textContent.includes('Filter zurücksetzen'));
+      if (btn) btn.click();
+      return {value:document.querySelector('#links .al-search').value, visible:document.querySelectorAll('#links li.al-entry:not([hidden])').length};
+    })()`);
+    assert.equal(reset.value, '');
+    assert.equal(reset.visible, deList.totalEntries);
+
     // Marker-Filter
     await evalJS(`(()=>{const i=document.querySelector('#links .al-search');i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));const s=document.querySelector('#links .al-select');s.value='Study';s.dispatchEvent(new Event('change',{bubbles:true}));})()`);
     await wait(300);
@@ -94,8 +105,12 @@ async function main() {
     // Stale-while-revalidate: abgelaufenen DE-Cache setzen, neu laden, Hintergrund-Update prüfen
     await evalJS(`(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('awesome-list:')&&k.includes(':de:'));const d=JSON.parse(localStorage.getItem(k));d.fetchedAt=1;localStorage.setItem(k,JSON.stringify(d));})()`);
     await navigate('/demo-provider/links/index.html');
-    await wait(2500);
-    const refreshed = await evalJS(`(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('awesome-list:')&&k.includes(':de:'));return JSON.parse(localStorage.getItem(k)).fetchedAt;})()`);
+    let refreshed = 0;
+    for (let t = 0; t < 12; t++) {
+      refreshed = await evalJS(`(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('awesome-list:')&&k.includes(':de:'));return JSON.parse(localStorage.getItem(k)).fetchedAt;})()`);
+      if (refreshed > 1000000000000) break;
+      await wait(500);
+    }
     assert.ok(refreshed > 1000000000000, 'SWR hat den Cache nicht aktualisiert');
 
     // XSS-Schutz bei data-intro
@@ -112,6 +127,14 @@ async function main() {
     assert.equal(xss.links, 0);
     assert.ok(xss.text.includes('<img src=x onerror=alert(1)>'));
     assert.equal(xss.nestedHref, 'https://github.com/awesome-long-covid-mecfs/awesome-long-covid-mecfs/blob/main/links-en.md#sibo');
+
+    // N7: Inline-Links mit Klammern in der URL
+    const parenLink = await evalJS(`(()=>{
+      const s=document.createElement('span');
+      AwesomeList.renderInline('[PDF](https://example.org/Foo_(bar).pdf)', s, 'https://example.org/');
+      return s.querySelector('a')?.getAttribute('href');
+    })()`);
+    assert.equal(parenLink, 'https://example.org/Foo_(bar).pdf');
 
     assert.deepEqual(errors, [], 'Browser-Konsolenfehler: ' + errors.join('; '));
     console.log('Alle Browser-Integrationstests bestanden.');

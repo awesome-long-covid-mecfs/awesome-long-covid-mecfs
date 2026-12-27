@@ -379,7 +379,7 @@
   function renderInline(text, container, baseHref) {
     container.textContent = '';
     if (!text) return container;
-    var re = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(.+?\))/g;
+    var re = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(((?:[^()]|\([^()]*\))+)\))/g;
     var last = 0, m;
     function pushPlain(s) { if (s) container.appendChild(document.createTextNode(s)); }
     while ((m = re.exec(text)) !== null) {
@@ -390,7 +390,7 @@
       } else if (token.startsWith('`') && token.endsWith('`')) {
         append(container, el('code', { text: token.slice(1, -1) }));
       } else {
-        var lm = /^\[([^\]]+)\]\((.+?)\)$/.exec(token);
+        var lm = /^\[([^\]]+)\]\(((?:[^()]|\([^()]*\))+)\)$/.exec(token);
         // Seiten-relative Links (/..., ../...) gegen die Host-Seite, Markdown-Dateiverweise gegen GitHub auflösen
         var linkBase = /^(\/|\.\.?\/)/.test(lm[2]) ? document.baseURI : (baseHref || document.baseURI);
         var href = lm && safeUrl(lm[2], linkBase);
@@ -478,7 +478,7 @@
   var MARKER_SUFFIX_RE = /(?:^|\s)(\S+)\s+\[([A-Za-z][A-Za-z \-]+)\]\s*$/;
 
   /** Parst links-<lang>.md in einen Kategorienbaum + flache Eintragsliste. */
-  function parseMarkdown(md, markerData) {
+  function parseMarkdown(md, markerData, strict) {
     markerData = markerData || parseMarkers('');
     var known = markerData.byKey;
     var lines = stripFrontmatter(String(md || '')).split(/\r?\n/);
@@ -500,6 +500,7 @@
     var flat = [];
     var lastEntry = null;
     var usedIds = { 'kat-root': true };
+    var prevHeadingLevel = 0;
 
     function parseEntry(text) {
       var markers = [], desc = text;
@@ -522,10 +523,13 @@
       var h = /^(#{2,4})\s+(.+)$/.exec(line);
       if (h) {
         var level = h[1].length - 1; // ## => 1, ### => 2, #### => 3
-        while (stack.length > level) stack.pop();
-        while (stack.length < level) {
-          stack.push({ id: '', title: '', level: stack.length, count: 0, entries: [], children: [] });
+        // Übersprungene Ebene im Markdown (z. B. ## -> ####) melden, aber keine Platzhalter erzeugen
+        if (strict && prevHeadingLevel && level > prevHeadingLevel + 1) {
+          issues.push({ line: i + 1, reason: 'Skipped heading level', text: line.slice(0, 100) });
         }
+        prevHeadingLevel = level;
+        level = Math.min(level, stack.length + 1);
+        while (stack.length > level) stack.pop();
         var node = {
           id: uniqueId(slugify(h[2].trim()), usedIds),
           title: h[2].trim(),
@@ -678,12 +682,12 @@
     return fetchText(manifestUrl(cfg), cfg.timeout, cfg.cacheTtl === 0)
       .then(function (text) {
         var parsed = parseManifest(text);
-        MANIFEST_MEM[key] = parsed;
-        return parsed;
+        if (parsed) MANIFEST_MEM[key] = parsed;
+        else if (!MANIFEST_MEM[key]) MANIFEST_MEM[key] = null;
+        return MANIFEST_MEM[key] || null;
       })
       .catch(function () {
-        MANIFEST_MEM[key] = null;
-        return null;
+        return MANIFEST_MEM[key] || null;
       });
   }
 
@@ -741,11 +745,11 @@
       var file = (cfg.files && cfg.files[lang]) || (entry && entry.file) || ('links-' + lang + '.md');
       var baseUrl = base + '/' + file.replace(/^\/+/, '');
       return fetchText(baseUrl, cfg.timeout, cfg.cacheTtl === 0).then(function (listText) {
-        return { listText: listText, markerText: pre[0], manifest: manifest };
+        return { listText: listText, markerText: pre[0], manifest: manifest, entry: entry };
       });
     }).then(function (r) {
       var markerData = parseMarkers(r.markerText);
-      var list = parseMarkdown(r.listText, markerData);
+      var list = parseMarkdown(r.listText, markerData, cfg.strict);
       // Sicherheitsnetz: bei Formatänderung im Repo keine leere oder drastisch kleinere Liste ausliefern
       if (!list.totalEntries) throw new Error('Keine Einträge in ' + baseUrl);
       if (previous && previous.list && list.totalEntries < previous.list.totalEntries * 0.4) {
@@ -754,11 +758,11 @@
       var data = {
         lang: lang,
         fetchedAt: Date.now(),
-        sourcePage: UPSTREAM_SITE + 'links-' + lang + '.html',
         repoUrl: 'https://github.com/' + cfg.repo,
         blobBase: 'https://github.com/' + cfg.repo + '/blob/' + cfg.branch + '/',
         markers: markerData,
         manifest: r.manifest,
+        manifestEntry: r.entry,
         list: list
       };
       MEM[key] = data;
@@ -780,7 +784,9 @@
     if (MEM[key]) return MEM[key];
     if (cfg.cacheTtl > 0) {
       var c = cacheRead(cacheKey(lang, cfg));
-      if (c && c.list && c.markers) { MEM[key] = c; return c; }
+      if (c && c.list && Array.isArray(c.list.categories) && c.markers && Array.isArray(c.markers.order) && c.markers.byKey) {
+        MEM[key] = c; return c;
+      }
     }
     return null;
   }
@@ -838,7 +844,7 @@
         }
       }
     });
-    cfg.languagesExplicit = cfg.languages !== DEFAULTS.languages;
+    cfg.languagesExplicit = Boolean(cfg.languages) && cfg.languages !== DEFAULTS.languages;
     return normalizeConfig(cfg);
   }
 
@@ -1417,7 +1423,8 @@
       ui.footer.textContent = '';
       if (state.data.fetchedAt) {
         var d = new Date(state.data.fetchedAt);
-        ui.footer.append(el('p', { text: t('updated') + ': ' + d.toLocaleDateString(state.lang === 'en' ? 'en-GB' : 'de-DE') }));
+        var dateLocale = (state.data.manifestEntry && state.data.manifestEntry.locale) || (state.lang === 'en' ? 'en-GB' : 'de-DE');
+        ui.footer.append(el('p', { text: t('updated') + ': ' + d.toLocaleDateString(dateLocale) }));
       }
       if (state.cfg.footer) {
         ui.footer.append(el('p', {}, renderInline(state.cfg.footer, el('span'), baseHref())));
@@ -1491,7 +1498,6 @@
     normalizeConfig: normalizeConfig,
     parseLanguages: parseLanguages,
     parseManifest: parseManifest,
-    normalizeConfig: normalizeConfig,
     parseMarkers: parseMarkers,
     parseMarkdown: parseMarkdown,
     renderInline: renderInline,

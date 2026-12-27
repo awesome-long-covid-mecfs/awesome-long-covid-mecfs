@@ -23,6 +23,7 @@ markersMd.split(/\r?\n/).forEach(function (line) {
 });
 const fallback = {};
 AL.FALLBACK_MARKERS.forEach(function (m) { fallback[m[1]] = [m[0], m[1], m[2], m[3]]; });
+assert.deepEqual(Object.keys(fallback).sort(), Object.keys(fromMd).sort(), 'Fallback-Marker und MARKERS.md haben unterschiedliche Keys');
 Object.keys(fromMd).forEach(function (key) {
   assert.deepEqual(fallback[key], fromMd[key], 'Fallback-Marker weicht von MARKERS.md ab: ' + key);
 });

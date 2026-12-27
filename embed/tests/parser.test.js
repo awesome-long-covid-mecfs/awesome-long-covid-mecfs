@@ -120,4 +120,12 @@ assert.equal(manifest[1].locale, 'en-GB');
 assert.equal(AL.parseManifest('not json'), null);
 assert.equal(AL.parseManifest('[]'), null);
 
+// S1: Übersprungene Überschriftenebene darf keine Einträge verlieren
+const gap = AL.parseMarkdown('## A\n\n#### Unter ohne ###\n\n- **[X](https://example.org)** — Beschreibung. 📄 [Study]\n', markerData, true);
+assert.equal(gap.totalEntries, 1);
+assert.equal(gap.categories.length, 1);
+assert.equal(gap.categories[0].children.length, 1);
+assert.equal(gap.categories[0].children[0].entries.length, 1);
+assert.equal(gap.issues.length, 1);
+
 console.log('Alle Parser-Tests bestanden (' + parsed.totalEntries + ' Einträge, ' + markerData.order.length + ' Marker).');

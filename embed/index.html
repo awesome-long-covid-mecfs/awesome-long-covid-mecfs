@@ -180,15 +180,14 @@
 </div>
 
 <script src="embed.js" data-al-manual defer></script>
+<script src="configurator.js"></script>
 <script>
 (function () {
+  var C = window.AwesomeListConfigurator;
   var keys = ['lang','title','intro','email','footer','theme','headingLevel','detailMode','repo','branch','languages','languagesUrl','source','cacheTtl','strict'];
   var checks = ['search','filter','toc','langSwitch','expandControls','hideTitle','showDisclaimer'];
-  var colorKeys = ['link','surface','surface-alt','text','muted','border','radius','font'];
-  var safeColorKeys = ['link','surface','surface-alt','text','muted','border'];
-  var DEFAULTS = {
-    link:'#2563eb','surface':'#ffffff','surface-alt':'#f9fafb','text':'#111827','muted':'#6b7280','border':'#e5e7eb','radius':'12px','font':''
-  };
+  var colorKeys = C.SAFE_COLOR_KEYS.concat(['radius','font']);
+  var DEFAULTS = C.DEFAULTS;
   var PRESETS = {
     standard: { theme:'light', link:'#2563eb', surface:'#ffffff', 'surface-alt':'#f9fafb', text:'#111827', muted:'#6b7280', border:'#e5e7eb', radius:'12px', font:'' },
     warm: { theme:'light', link:'#8a4b20', surface:'#fffdf8', 'surface-alt':'#f7f3eb', text:'#2d2a26', muted:'#665f56', border:'#e3dacb', radius:'14px', font:'' },
@@ -201,67 +200,10 @@
   var embedUrl = isLocal ? DEFAULT_EMBED_URL : detected;
   document.getElementById('cfg-embedUrl').value = embedUrl;
 
-  // Nur sichere CSS-Werte ins generierte <style> lassen (kein </style>-Injection)
-  function sanitizeColor(k, v) {
-    v = String(v || '').trim();
-    if (/^#[0-9a-f]{3}$|^#[0-9a-f]{6}$/i.test(v)) return v;
-    if (/^(rgb|hsl)a?\(\s*[\d.,%\s]+\)$/i.test(v)) return v;
-    if (/^[a-z]{3,20}$/i.test(v)) return v.toLowerCase();
-    return '';
-  }
-  function sanitizeValue(k, v) {
-    v = String(v || '').trim();
-    if (!v || /[<>{}\\;]/.test(v)) return '';
-    if (safeColorKeys.indexOf(k) >= 0) return sanitizeColor(k, v);
-    if (k === 'radius') return /^\d+(\.\d+)?(px|em|rem|%)?$|^0$/.test(v) ? v : '';
-    if (k === 'font') return /^[\w\s,"'\-]+$/.test(v) ? v : '';
-    return '';
-  }
-  function shade(hex, factor) {
-    var m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex || '');
-    if (!m) return hex;
-    var h = m[1].length === 3 ? m[1].split('').map(function (c) { return c + c; }).join('') : m[1];
-    var out = '#';
-    for (var i = 0; i < 6; i += 2) {
-      var n = Math.round(parseInt(h.slice(i, i + 2), 16) * factor);
-      out += ('0' + Math.max(0, Math.min(255, n)).toString(16)).slice(-2);
-    }
-    return out;
-  }
-  function tint(hex, ratio) {
-    var m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex || '');
-    if (!m) return '#eff6ff';
-    var h = m[1].length === 3 ? m[1].split('').map(function (c) { return c + c; }).join('') : m[1];
-    var out = '#';
-    for (var i = 0; i < 6; i += 2) {
-      var n = Math.round(parseInt(h.slice(i, i + 2), 16) * ratio + 255 * (1 - ratio));
-      out += ('0' + Math.max(0, Math.min(255, n)).toString(16)).slice(-2);
-    }
-    return out;
-  }
-  function safeColors() {
-    var out = {};
-    colorKeys.forEach(function (k) { out[k] = sanitizeValue(k, val('color-' + k)); });
-    return out;
-  }
-  function derivedColors(colors) {
-    var link = safeColorKeys.indexOf('link') >= 0 ? colors.link : DEFAULTS.link;
-    var out = {};
-    if (colors.link && colors.link !== DEFAULTS.link) {
-      out['link-hover'] = shade(colors.link, 0.8);
-      out['accent'] = colors.link;
-      out['accent-soft'] = tint(colors.link, 0.12);
-    }
-    return out;
-  }
-  var VAR_MAP = { link:'--al-link','link-hover':'--al-link-hover', surface:'--al-surface','surface-alt':'--al-surface-alt', text:'--al-text', muted:'--al-muted', border:'--al-border', radius:'--al-radius', font:'--al-font', accent:'--al-accent','accent-soft':'--al-accent-soft' };
-
   // Sprachliste aus languages.json laden (Single Source of Truth)
   var manifestLanguages = '';
   function manifestUrl() {
-    var custom = val('cfg-languagesUrl');
-    if (custom) return custom;
-    return new URL('languages.json', embedUrl).href;
+    return val('cfg-languagesUrl') || new URL('languages.json', embedUrl).href;
   }
   function loadLanguagesFromManifest() {
     fetch(manifestUrl(), { cache: 'default' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (arr) {
@@ -280,7 +222,7 @@
       });
       if ([].some.call(sel.options, function (o) { return o.value === current; })) sel.value = current;
       else sel.value = [].some.call(sel.options, function (o) { return o.value === 'en'; }) ? 'en' : arr[0].code;
-      if (!document.getElementById('cfg-languages').value) document.getElementById('cfg-languages').value = manifestLanguages;
+      // cfg-languages bleibt leer -> Manifest bleibt wirksam (kein languagesExplicit-Override)
       apply(false);
     }).catch(function () {});
   }
@@ -307,8 +249,6 @@
   });
 
   function val(id) { return document.getElementById(id).value.trim(); }
-  function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
-  function attrName(k) { return 'data-' + k.replace(/[A-Z]/g, function(c){ return '-' + c.toLowerCase(); }); }
   function readConfig() {
     var cfg = {};
     keys.forEach(function (k) { cfg[k] = val('cfg-' + k); });
@@ -317,50 +257,27 @@
     cfg.target = '#preview';
     return cfg;
   }
-  function buildSnippet(cfg, colors, url) {
-    var lines = [];
-    var derived = derivedColors(colors);
-    var css = [];
-    Object.keys(VAR_MAP).forEach(function (k) {
-      var v = Object.prototype.hasOwnProperty.call(derived, k) ? derived[k] : colors[k];
-      if (v && v !== DEFAULTS[k]) css.push('      ' + VAR_MAP[k] + ': ' + v + ';');
-    });
-    if (css.length) {
-      lines.push('<style>', '  #awesome-list {');
-      lines.push.apply(lines, css);
-      lines.push('  }', '</' + 'style>');
-    }
-    lines.push('<div id="awesome-list"></div>');
-    lines.push('<script src="' + esc(url) + '"', '        data-target="#awesome-list"');
-    Object.keys(cfg).forEach(function (k) {
-      if (k === 'target') return;
-      if (k === 'source' && !cfg.source) return;
-      if (k === 'languages' && (!cfg.languages || cfg.languages === manifestLanguages)) return;
-      if (k === 'languagesUrl' && !cfg.languagesUrl) return;
-      if (k === 'lang' && !cfg.lang) return;
-      var v = cfg[k];
-      if (v === '' || v === null || v === undefined) return;
-      lines.push('        ' + attrName(k) + '="' + esc(v) + '"');
-    });
-    lines.push('        defer></' + 'script>');
-    return lines.join('\n');
+  function safeColors() {
+    var out = {};
+    colorKeys.forEach(function (k) { out[k] = C.sanitizeValue(k, val('color-' + k)); });
+    return out;
   }
   function apply(force) {
     var cfg = readConfig();
     var colors = safeColors();
     var url = val('cfg-embedUrl') || embedUrl;
-    document.getElementById('snippet').textContent = buildSnippet(cfg, colors, url);
+    document.getElementById('snippet').textContent = C.buildSnippet(cfg, colors, url, manifestLanguages);
 
     var host = document.getElementById('preview');
-    var derived = derivedColors(colors);
-    Object.keys(VAR_MAP).forEach(function (k) {
+    var derived = C.derivedColors(colors);
+    Object.keys(C.VAR_MAP).forEach(function (k) {
       var v = Object.prototype.hasOwnProperty.call(derived, k) ? derived[k] : (colors[k] || (DEFAULTS[k] === '' ? '' : DEFAULTS[k]));
-      host.style.setProperty(VAR_MAP[k], v);
+      host.style.setProperty(C.VAR_MAP[k], v);
     });
     if (host._awesomeList) host._awesomeList.destroy();
     host.textContent = '';
     var fake = document.createElement('script');
-    Object.keys(cfg).forEach(function (k) { fake.setAttribute(attrName(k), String(cfg[k])); });
+    Object.keys(cfg).forEach(function (k) { fake.setAttribute(C.attrName(k), String(cfg[k])); });
     var parsed = AwesomeList.create(host, AwesomeList.readConfig(fake, null));
     if (force) parsed.reload();
   }
@@ -379,10 +296,13 @@
   });
   document.querySelectorAll('input, select, textarea').forEach(function (field) {
     if (field.type === 'color') return;
-    field.addEventListener('change', function () { apply(false); });
+    field.addEventListener('change', function () {
+      if (field.id === 'cfg-languagesUrl') loadLanguagesFromManifest();
+      else apply(false);
+    });
   });
   function start() {
-    if (!window.AwesomeList) { setTimeout(start, 50); return; }
+    if (!window.AwesomeList || !C) { setTimeout(start, 50); return; }
     loadLanguagesFromManifest();
     apply(false);
   }
