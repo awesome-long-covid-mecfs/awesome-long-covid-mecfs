@@ -30,11 +30,11 @@ Bitte nenne:
 ## Option 2: GitHub-Issue (mit Konto)
 
 1. Die [Issues](https://github.com/awesome-long-covid-mecfs/awesome-long-covid-mecfs/issues) öffnen.
-2. Vorlage **„[Suggest a link](https://github.com/awesome-long-covid-mecfs/awesome-long-covid-mecfs/issues/new?template=add-resource.yml)"** wählen.
+2. Vorlage **„[Suggest a link](https://github.com/awesome-long-covid-mecfs/awesome-long-covid-mecfs/issues/new?template=add-resource.yml)“** wählen.
 3. Felder ausfüllen: Name, Link, Sprache, Kategorie, Quellentyp, kurzer Grund.
 4. Absenden. Ein Mensch prüft den Vorschlag und nimmt ihn bei Passung auf.
 
-Kaputter Link? Vorlage **„[Broken link](https://github.com/awesome-long-covid-mecfs/awesome-long-covid-mecfs/issues/new?template=broken-link.yml)"** verwenden.
+Kaputter Link? Vorlage **„[Broken link](https://github.com/awesome-long-covid-mecfs/awesome-long-covid-mecfs/issues/new?template=broken-link.yml)“** verwenden.
 
 ## Option 3: Pull Request (wenn du GitHub kennst)
 
