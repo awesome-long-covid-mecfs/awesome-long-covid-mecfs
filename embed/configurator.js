@@ -61,14 +61,39 @@
     }
     return out;
   }
-  /** Themenabhängige Abgeleitete: im Dunkeln Hover aufhellen, Akzentfläche dunkel halten. */
+  function luminance(hex) {
+    var m = /^#([0-9a-f]{6})$/i.exec(hex || '');
+    if (!m) return 0;
+    var ch = [0, 2, 4].map(function (i) {
+      var v = parseInt(m[1].slice(i, i + 2), 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+  }
+  function contrast(a, b) {
+    var l1 = luminance(a), l2 = luminance(b);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  }
+  function ensureContrast(hex, bg, min) {
+    if (!/^#[0-9a-f]{6}$/i.test(hex || '')) return hex;
+    // tint(hex, keep): keep=1 -> Originalfarbe, keep=0 -> Weiß
+    for (var keep = 1; keep >= 0.1; keep -= 0.1) {
+      var candidate = tint(hex, keep);
+      if (contrast(candidate, bg) >= min) return candidate;
+    }
+    return '#e6edf3';
+  }
+  /** Themenabhängige Abgeleitete: im Dunkeln Link, Hover und Akzent kontrastreich halten. */
   function derivedColors(colors, theme) {
     var out = {};
     if (colors.link && colors.link !== DEFAULTS.link) {
       var dark = theme === 'dark' || theme === 'superdark';
-      out['link-hover'] = dark ? tint(colors.link, 0.25) : shade(colors.link, 0.8);
-      out['accent'] = colors.link;
-      out['accent-soft'] = dark ? shade(colors.link, 0.3) : tint(colors.link, 0.12);
+      var bg = theme === 'superdark' ? '#0a0a0a' : '#171e2b';
+      var link = dark ? ensureContrast(colors.link, bg, 4.5) : colors.link;
+      out['link'] = link;
+      out['link-hover'] = dark ? tint(link, 0.2) : shade(link, 0.8);
+      out['accent'] = link;
+      out['accent-soft'] = dark ? shade(link, 0.3) : tint(link, 0.12);
     }
     return out;
   }
@@ -140,7 +165,7 @@
   return {
     DEFAULTS: DEFAULTS, VAR_MAP: VAR_MAP, SAFE_COLOR_KEYS: SAFE_COLOR_KEYS,
     esc: esc, attrName: attrName, sanitizeColor: sanitizeColor, sanitizeValue: sanitizeValue,
-    shade: shade, tint: tint, derivedColors: derivedColors, sanitizeColorMap: sanitizeColorMap,
+    shade: shade, tint: tint, contrast: contrast, derivedColors: derivedColors, sanitizeColorMap: sanitizeColorMap,
     themeCss: themeCss, buildSnippet: buildSnippet
   };
 });

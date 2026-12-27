@@ -29,8 +29,11 @@ async function main() {
   try {
     list = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json();
   } catch (e) {
-    console.log('Browser-Test übersprungen (kein Chrome unter Port ' + PORT + ' erreichbar).');
-    return;
+    if (!process.env.CI) {
+      console.log('Browser-Test übersprungen (kein Chrome unter Port ' + PORT + ' erreichbar).');
+      return;
+    }
+    throw new Error('CI: Chrome CDP unter Port ' + PORT + ' nicht erreichbar: ' + e.message);
   }
   const page = list.find(t => t.type === 'page');
   if (!page) throw new Error('Kein Page-Target gefunden');
@@ -316,13 +319,16 @@ async function main() {
     })()`);
     let alertState = null;
     for (let t = 0; t < 12; t++) {
-      alertState = await evalJS(`(()=>{const st=document.querySelector('#live-test .al-status');return {
-        role:st?.getAttribute('role'), live:st?.getAttribute('aria-live')};})()`);
-      if (alertState.role === 'alert') break;
+      alertState = await evalJS(`(()=>{const st=document.querySelector('#live-test .al-status'), al=document.querySelector('#live-test .al-sr-only[role=alert]');return {
+        role:st?.getAttribute('role'), live:st?.getAttribute('aria-live'),
+        alertLive:al?.getAttribute('aria-live'), alertText:al?.textContent||''};})()`);
+      if (alertState.alertText) break;
       await wait(400);
     }
-    assert.equal(alertState.role, 'alert');
-    assert.equal(alertState.live, 'assertive');
+    assert.equal(alertState.role, 'status');
+    assert.equal(alertState.live, 'polite');
+    assert.equal(alertState.alertLive, 'assertive');
+    assert.ok(alertState.alertText.length > 10);
     await evalJS(`document.getElementById('live-test')._inst.destroy(); document.getElementById('live-test').remove();`);
 
     // S4: Kontakt-Link mit langer Standardadresse bei 320 px ohne Ueberlauf

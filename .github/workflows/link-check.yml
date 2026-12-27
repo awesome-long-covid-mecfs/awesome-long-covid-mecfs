@@ -51,11 +51,17 @@ jobs:
       - name: Repository auschecken
         uses: actions/checkout@v4
 
+      - name: Node 22 einrichten
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
       - name: Lokalen Server und Chrome starten
         run: |
           (cd embed && python3 -m http.server 8766 --bind 127.0.0.1 >/dev/null 2>&1 &)
           (google-chrome --headless=new --no-sandbox --disable-gpu --remote-debugging-port=9222 --user-data-dir=$RUNNER_TEMP/chrome about:blank >/dev/null 2>&1 &)
-          sleep 3
+          for i in $(seq 1 20); do curl -sf http://127.0.0.1:9222/json/list >/dev/null && break; sleep 1; done
+          curl -sf http://127.0.0.1:9222/json/list >/dev/null
 
       - name: Browser-Integrationstests ausfuehren
         run: cd embed && BASE_URL=http://127.0.0.1:8766 CHROME_PORT=9222 node tests/browser.test.js

@@ -1121,8 +1121,8 @@
     function renderStatus(kind) {
       ui.status.textContent = '';
       ui.status.hidden = false;
-      ui.status.setAttribute('role', kind === 'error' ? 'alert' : 'status');
-      ui.status.setAttribute('aria-live', kind === 'error' ? 'assertive' : 'polite');
+      ui.status.setAttribute('role', 'status');
+      ui.status.setAttribute('aria-live', 'polite');
       ui.alert.textContent = kind === 'error' ? (t('errorTitle') + ' ' + t('errorHint')) : '';
       ui.toolbar.hidden = true;
       ui.layout.hidden = true;

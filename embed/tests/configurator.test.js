@@ -52,8 +52,8 @@ assert.ok(!withManifest.includes('data-languages='));
 // Review #1/#2: Snippet und Derived-Colors sind themengescoped
 assert.ok(snippet.includes('#awesome-list[data-al-theme="light"]'), 'Snippet nicht auf light gescoped');
 const darkDerived = C.derivedColors({ link: '#216b54' }, 'dark');
-assert.equal(darkDerived['link-hover'], C.tint('#216b54', 0.25));
-assert.equal(darkDerived['accent-soft'], C.shade('#216b54', 0.3));
+assert.equal(darkDerived['link-hover'], C.tint(darkDerived.link, 0.2));
+assert.equal(darkDerived['accent-soft'], C.shade(darkDerived.link, 0.3));
 const darkSnippet = C.buildSnippet({ theme: 'dark', title: 'Helpful Links' }, { link: '#216b54', surface: '#fffdf8' }, 'https://example.org/embed.js', '');
 assert.ok(darkSnippet.includes('#awesome-list[data-al-theme="dark"]'));
 assert.ok(!darkSnippet.includes('--al-surface: #fffdf8'), 'Helle Fläche überschreibt Dark');
@@ -61,5 +61,10 @@ assert.ok(darkSnippet.includes('--al-link-hover: ' + darkDerived['link-hover']))
 const autoSnippet = C.buildSnippet({ theme: 'auto' }, { link: '#216b54' }, 'https://example.org/embed.js', '');
 assert.ok(autoSnippet.includes('prefers-color-scheme: light'));
 assert.ok(autoSnippet.includes('prefers-color-scheme: dark'));
+
+// Warm-Preset + Superdark: Linkfarbe wird für Kontrast aufgehellt
+const warmDark = C.derivedColors({ link: '#8a4b20' }, 'superdark');
+assert.ok(C.contrast(warmDark.link, '#0a0a0a') >= 4.5, 'Linkkontrast im Superdark zu niedrig: ' + C.contrast(warmDark.link, '#0a0a0a'));
+assert.equal(warmDark['link-hover'], C.tint(warmDark.link, 0.2));
 
 console.log('Konfigurator-Tests bestanden.');
