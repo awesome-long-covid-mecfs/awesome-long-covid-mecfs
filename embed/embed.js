@@ -55,6 +55,7 @@
     langSwitch: true,
     expandControls: true,
     detailMode: 'full',         // full | auto | short (Standard: immer ausführlich)
+    defaultOpen: false,         // Kategorien standardmäßig ausgeklappt (true) oder eingeklappt (false)
     // NEU: Manuelle Kurzfassungs-Daten (JSON oder CSV)
     kurzUrl: '',                // URL zu Kurzfassungs-Datei (JSON: {url: kurztext} oder CSV)
     kurzFormat: 'json',         // 'json' | 'csv'
@@ -946,7 +947,7 @@
         var val = attrs[i].value;
         if (/^files[A-Z]/.test(key)) {
           cfg.files[key.slice(5).toLowerCase()] = val;
-        } else if (['search', 'filter', 'toc', 'langSwitch', 'expandControls', 'injectCss', 'hideTitle', 'showDisclaimer', 'strict', 'textToggle', 'themeToggle'].indexOf(key) >= 0) {
+        } else if (['search', 'filter', 'toc', 'langSwitch', 'expandControls', 'injectCss', 'hideTitle', 'showDisclaimer', 'strict', 'textToggle', 'themeToggle', 'defaultOpen'].indexOf(key) >= 0) {
           cfg[key] = toBool(val, cfg[key]);
         } else if (key === 'cacheTtl' || key === 'timeout') {
           cfg[key] = parseInt(val, 10) || 0;
@@ -1524,7 +1525,7 @@
       var details = el('details', {
         class: isTop ? 'al-cat' : 'al-subcat',
         id: domId(node.id),
-        open: false
+        open: Boolean(state.cfg.defaultOpen)
       });
       var summary = el('summary', {}, [
         el('span', { class: 'al-cat-name', text: node.title }),

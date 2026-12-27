@@ -58,7 +58,8 @@ All options are set as `data-*` attributes on the `<script>` tag (or on the targ
 | `data-filter` | `true` | Dropdown filter by source type (with counts) |
 | `data-toc` | `false` | Optional topic list with link counts (`true` to show) |
 | `data-lang-switch` | `true` | Language switcher (the two lists contain **different** resources, not translations) |
-| `data-expand-controls` | `true` | “Expand all / Collapse all” |
+| `data-expand-controls` | `true` | “Expand all / Collapse all” buttons |
+| `data-default-open` | `false` | Initial state of categories: `false` = all collapsed, `true` = all expanded on load |
 | `data-detail-mode` | `full` | `full` (default: always full descriptions), `auto` (short while searching/filtering or in narrow containers), `short` (first sentence only) |
 | `data-kurz-url` / `data-kurz-format` | – / `json` | Optional CORS-enabled URL with hand-written short texts (JSON `{url: text}` or CSV `URL,Titel,Kurztext,Status` with `Status=von-hand`), applied by entry URL |
 | `data-text-toggle` | `false` | Opt-in button to switch between full and short descriptions |
@@ -102,7 +103,7 @@ The easiest way is the [configurator](index.html): try colors, radius and font w
 
 ## Features
 
-- Categories and subcategories from `links-<lang>.md`, collapsed by default, with link counts
+- Categories and subcategories from `links-<lang>.md`, collapsed by default (`data-default-open="true"` to start expanded), with link counts
 - Search in titles, descriptions and markers; filter by source type (from `MARKERS.md`, with German/English labels)
 - Full descriptions by default, optional short-text mode; warning/info boxes under entries and category-level callouts; nested sub-links and cross-language notes
 - **Manual short texts** via external JSON/CSV file (`data-kurz-url`): override automatically generated short descriptions with hand-written ones

@@ -45,7 +45,7 @@ That's it. Changes in the GitHub list appear automatically; updates to `embed.js
 | **Language switcher** | Driven by the repository's `embed/languages.json` (language codes `de`, `en`, …); optionally override with `data-languages="de:🇩🇪 Deutsch\|en:🇬🇧 English"` or hide with `data-lang-switch="false"` |
 | **Own colors/fonts** | Set CSS variables on `#awesome-list` (see below) |
 | **No duplicate heading** | If your page already has an `<h1>`: `data-hide-title="true"` (or `data-heading-level="2"` for a subheading) |
-| **Topic list / other features** | Topic list is off by default (`data-toc="true"` to show it); toggle search/filter/expand with `data-search="false"` etc.; hide the ⚠️ notice with `data-show-disclaimer="false"` |
+| **Topic list / other features** | Topic list is off by default (`data-toc="true"` to show it); categories start collapsed (`data-default-open="true"` to expand all); toggle search/filter/expand with `data-search="false"` etc.; hide the ⚠️ notice with `data-show-disclaimer="false"` |
 | **Short instead of full text** (optional) | `data-detail-mode="short"` (first sentence) or `"auto"` (short while searching/narrow); default is always full descriptions |
 
 ### Design customization

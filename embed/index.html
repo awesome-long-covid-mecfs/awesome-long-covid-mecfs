@@ -91,6 +91,7 @@
           <label><input type="checkbox" id="cfg-toc"> Topic list (optional)</label>
           <label><input type="checkbox" id="cfg-langSwitch" checked> Language switcher</label>
           <label><input type="checkbox" id="cfg-expandControls" checked> Expand / collapse all</label>
+          <label><input type="checkbox" id="cfg-defaultOpen"> Expand all categories by default</label>
           <label><input type="checkbox" id="cfg-hideTitle"> Hide widget heading</label>
           <label><input type="checkbox" id="cfg-showDisclaimer" checked> Show ⚠️ notice</label>
           <label><input type="checkbox" id="cfg-textToggle"> Text mode toggle (opt-in)</label>
@@ -195,7 +196,7 @@
 (function () {
   var C = window.AwesomeListConfigurator;
   var keys = ['lang','title','intro','email','footer','theme','headingLevel','detailMode','repo','branch','languages','languagesUrl','kurzUrl','kurzFormat','source','cacheTtl','strict'];
-  var checks = ['search','filter','toc','langSwitch','expandControls','hideTitle','showDisclaimer','textToggle','themeToggle'];
+  var checks = ['search','filter','toc','langSwitch','expandControls','defaultOpen','hideTitle','showDisclaimer','textToggle','themeToggle'];
   var colorKeys = C.SAFE_COLOR_KEYS.concat(['radius','font']);
   var DEFAULTS = C.DEFAULTS;
   var PRESETS = {

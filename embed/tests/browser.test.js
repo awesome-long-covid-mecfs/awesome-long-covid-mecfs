@@ -357,6 +357,15 @@ async function main() {
     assert.equal(await evalJS(`!!document.querySelector('#preview .al-text-toggle')`), true);
     assert.ok((await evalJS(`document.getElementById('snippet').textContent`)).includes('data-text-toggle="true"'));
 
+    // data-default-open: Startzustand der Kategorien
+    await navigate('/index.html');
+    assert.equal(await evalJS(`document.querySelectorAll('#preview details[open]').length`), 0);
+    assert.ok(!(await evalJS(`document.getElementById('snippet').textContent`)).includes('data-default-open'));
+    await evalJS(`(()=>{const c=document.getElementById('cfg-defaultOpen');c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+    await wait(600);
+    assert.equal(await evalJS(`document.querySelectorAll('#preview details.al-cat[open], #preview details.al-subcat[open]').length`), await evalJS(`document.querySelectorAll('#preview details.al-cat, #preview details.al-subcat').length`));
+    assert.ok((await evalJS(`document.getElementById('snippet').textContent`)).includes('data-default-open="true"'));
+
     // Kein #preview-Sprung beim Umschalten einer Option
     await send('Page.navigate', { url: BASE + '/index.html#preview' });
     await wait(2500);
