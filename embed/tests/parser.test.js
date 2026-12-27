@@ -53,6 +53,12 @@ assert.equal(AL.slugify('Recht & Anträge'), 'recht-und-antrage');
 assert.equal(AL.slugify('hEDS / Hypermobilität'), 'heds-hypermobilitat');
 assert.equal(AL.makeShort('Kurzer Satz mit [Link](https://example.org/very/long/url.de). Danach mehr.', 150), 'Kurzer Satz mit Link. Danach mehr.');
 
+// data-default-open="first": nur erste Top-Level-Kategorie offen
+const fakeScript = { attributes: [{ name: 'data-default-open', value: 'first' }, { name: 'data-lang', value: 'de' }] };
+assert.equal(AL.readConfig(fakeScript, null).defaultOpen, 'first');
+assert.equal(AL.readConfig({ attributes: [{ name: 'data-default-open', value: 'true' }] }, null).defaultOpen, true);
+assert.equal(AL.readConfig({ attributes: [] }, null).defaultOpen, false);
+
 // Fallback-Marker ohne MARKERS.md
 const fallback = AL.parseMarkers('');
 assert.ok(fallback.order.length >= 19);
