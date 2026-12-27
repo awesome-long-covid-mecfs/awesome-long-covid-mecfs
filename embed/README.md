@@ -53,13 +53,17 @@ All options are set as `data-*` attributes on the `<script>` tag (or on the targ
 | `data-heading-level` | `1` | Heading level of the widget title (1–3); use `2` when the host page already has an `<h1>` |
 | `data-hide-title` | `false` | Hide the widget heading entirely when the host page provides one |
 | `data-show-disclaimer` | `true` | Show the ⚠️ “not medical advice” notice in the header; `false` hides it (the host site should then provide its own notice) |
-| `data-theme` | `light` | `light` (default, light surfaces), `dark`, `auto` (follows `prefers-color-scheme`) |
+| `data-theme` | `light` | `light` (default, light surfaces), `dark`, `auto` (follows `prefers-color-scheme`), `superdark` (very dark for light-sensitive users) |
 | `data-search` | `true` | Search field |
 | `data-filter` | `true` | Dropdown filter by source type (with counts) |
 | `data-toc` | `false` | Optional topic list with link counts (`true` to show) |
 | `data-lang-switch` | `true` | Language switcher (the two lists contain **different** resources, not translations) |
 | `data-expand-controls` | `true` | “Expand all / Collapse all” |
 | `data-detail-mode` | `full` | `full` (default: always full descriptions), `auto` (short while searching/filtering or in narrow containers), `short` (first sentence only) |
+| `data-text-toggle` | `false` | Show a button to toggle between full and short text descriptions |
+| `data-theme-toggle` | `false` | Show a button to toggle between display modes (auto/light/dark/superdark) |
+| `data-kurz-url` | – | URL to a file with manual short texts (JSON: `{url: kurztext}` or CSV) |
+| `data-kurz-format` | `json` | Format of the kurz-url file: `json` or `csv` |
 | `data-cache-ttl` | `300` | Cache duration in seconds in `localStorage` (`0` = no local cache and `cache: 'no-cache'` for immediate freshness) |
 | `data-strict` | `false` | Log unsupported/unexpected Markdown lines via `console.warn` (early detection of format changes in the repo) |
 | `data-timeout` | `15000` | Network timeout in ms |
@@ -102,12 +106,55 @@ The easiest way is the [configurator](index.html): try colors, radius and font w
 - Categories and subcategories from `links-<lang>.md`, collapsed by default, with link counts
 - Search in titles, descriptions and markers; filter by source type (from `MARKERS.md`, with German/English labels)
 - Full descriptions by default, optional short-text mode; warning/info boxes under entries and category-level callouts; nested sub-links and cross-language notes
+- **Manual short texts** via external JSON/CSV file (`data-kurz-url`): override automatically generated short descriptions with hand-written ones
+- **Text mode toggle** (`data-text-toggle="true"`): button to switch between full and short descriptions
+- **Display mode toggle** (`data-theme-toggle="true"`): button to switch between auto/light/dark/superdark
+- **Superdark theme** (`data-theme="superdark"`): very dark mode for light-sensitive users
 - Marker legend from `MARKERS.md` **below** the links
 - Prominent contact box and short language hint (“Resources in other countries/languages”) with vertically stacked language choices
 - Language switcher: loads only the requested language (no unnecessary double fetch); clicking a topic link or opening a hash URL expands the target category automatically; cross-language links inside notes (e.g. `links-en.md#open-source-projects--code`) switch to the embedded list of that language and open the target category instead of leaving the page for GitHub
 - Accessible HTML, visible keyboard focus, `prefers-reduced-motion`, responsive layout (container queries), print styles
 
-## Loading performance & freshness
+## Manual short texts (Kurzfassungen)
+
+You can provide hand-written short descriptions for individual links via an external file. This is useful when you want more control over the short text than the automatic first-sentence extraction provides.
+
+### JSON format
+
+Create a JSON file mapping URLs to short texts:
+
+```json
+{
+  "https://example.com/resource": "A short description of this resource.",
+  "https://another-site.org/info": "Another short description."
+}
+```
+
+### CSV format
+
+Or use a CSV file with the format `URL,Titel,Kurztext,Status`:
+
+```csv
+URL,Titel,Kurztext,Status
+https://example.com/resource,Example Resource,Ein kurzer Text dazu.,von-hand
+https://another-site.org/info,Another Site,Eine andere kurze Beschreibung.,von-hand
+```
+
+Only entries with `Status` = `von-hand` (manual) are used.
+
+### Usage
+
+```html
+<script src=".../embed.js"
+        data-target="#awesome-list"
+        data-lang="de"
+        data-kurz-url="https://example.com/links-kurz.json"
+        data-kurz-format="json"
+        data-text-toggle="true"
+        defer></script>
+```
+
+The short texts are loaded together with the resource list and applied to matching entries by URL.
 
 - Default source `raw.githubusercontent.com`: `Access-Control-Allow-Origin: *`, HTTP cache `max-age=300`, ETag and gzip (`links-de.md`: 71 KB → ~24 KB transferred).
 - Only **three** small files are requested initially (`links-<lang>.md`, `MARKERS.md` ~2.6 KB, `embed/languages.json` ~200 B). The other language is loaded on demand when switched.
