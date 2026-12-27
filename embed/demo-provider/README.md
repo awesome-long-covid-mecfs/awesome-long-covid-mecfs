@@ -4,37 +4,37 @@ sitemap: false
 search_exclude: true
 ---
 
-# Demo: Fremdseite mit `/links`-Unterseite
+# Demo: third-party site with a `/links` subpage
 
-Eine fiktive Vereinswebsite (`ME/CFS Selbsthilfe Nord e.V.`), die zeigt, wie ein anderer Anbieter die Awesome-Liste auf einer eigenen Unterseite bereitstellt:
+A fictional association website (`ME/CFS Selbsthilfe Nord e.V.`) demonstrating how another organization can embed the resource list on its own site:
 
-- `index.html` – Startseite des Demo-Vereins mit Navigation und eigenem Design
-- `links/index.html` – die Unterseite `/links` mit eingebetteter Linkliste
+- `index.html` – the association's home page with navigation and its own design
+- `links/index.html` – the `/links` subpage with the embedded widget, customized texts, contact address and colors
 
-## Lokal starten
+## Run locally
 
-Im Ordner `/home/max/Coding/awesomelist-web`:
+In `/home/max/Coding/awesomelist-web`:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Dann im Browser öffnen:
+Then open:
 
-- `http://127.0.0.1:8000/demo-provider/` → Startseite, auf „Link-Sammlung“ klicken
-- oder direkt `http://127.0.0.1:8000/demo-provider/links/`
+- `http://127.0.0.1:8000/demo-provider/` → click “Link-Sammlung”
+- or directly `http://127.0.0.1:8000/demo-provider/links/`
 
-> Ein lokaler HTTP-Server ist nötig (nicht `file://`), weil Browser `fetch()` von `file://` aus aus Sicherheitsgründen blockieren.
+> A local HTTP server is required (not `file://`), because browsers block `fetch()` from `file://` for security reasons.
 
-## Was hier demonstriert wird
+## What this demonstrates
 
-- **Startsprache vorgeben:** `data-lang="de"` (z. B. auf `en` ändern, um mit der englischen Liste zu starten)
-- **Sprachen konfigurieren:** `data-languages="de:🇩🇪 Deutsch|en:🇬🇧 English"` – weitere Sprachen einfach ergänzen, z. B. `|fr:🇫🇷 Français` (Datei `links-fr.md` im GitHub-Repo erforderlich; Dateinamen ggf. mit `data-files-fr="..."` überschreiben)
-- **Eigene Inhalte:** Überschrift und Einleitung (`data-title` / `data-intro`), `data-email` (Standard wäre die Projektadresse), `data-footer` – alle über das Script-Tag anpassbar
-- **Keine doppelte Überschrift:** die Hostseite hat keinen eigenen Seitenkopf mehr; `Hilfreiche Links` und der Einleitungstext kommen direkt aus dem Embed
-- **Eigenes Design:** CSS-Variablen `--al-*` auf `#links` (Farben passen sich dem Vereinsauftritt an)
-- **Funktionen:** Suche, Marker-Filter, Sprachumschalter, Auf-/Zuklappen; alle Kategorien standardmäßig eingeklappt, kein Themenblock (Beschreibungen immer ausführlich)
+- **Start language:** `data-lang="de"` (change to `en` to start with the English list)
+- **Languages:** `data-languages="de:🇩🇪 Deutsch|en:🇬🇧 English"` – add further languages e.g. `|fr:🇫🇷 Français` (requires `links-fr.md` in the repo; filenames can be overridden with `data-files-fr="..."`)
+- **Own content:** heading and intro (`data-title` / `data-intro`), `data-email` (default would be the project address), `data-footer` – all configurable through the script tag
+- **No duplicate heading:** the widget supplies its own heading (`Hilfreiche Links`) and intro; no separate page header block
+- **Own design:** CSS variables `--al-*` on `#links` (colors follow the association's styling)
+- **Features:** search, marker filter, language switcher, expand/collapse; categories collapsed by default, no topic block (descriptions always full)
 
-Wenn die Seite später live geht, `src="../../embed.js"` durch die dauerhaft erreichbare URL der bereitgestellten `embed.js` ersetzen (siehe `../README.md`). Bei eigener `data-email` bitte eine Weiterleitung an `pe44ngedskekdmdq@parse.scitor.io` einrichten.
+For use on a live site, replace `src="../../embed.js"` with the permanent URL of the provided `embed.js` (see `../README.md`). If you display your own `data-email`, please set up forwarding to `pe44ngedskekdmdq@parse.scitor.io`.
 
-Für die eigene Konfiguration (Texte, Farben, Snippet) steht der portable [Konfigurator](../index.html) mit Live-Vorschau bereit.
+For your own configuration (texts, colors, snippet), use the portable [configurator](../index.html) with live preview.

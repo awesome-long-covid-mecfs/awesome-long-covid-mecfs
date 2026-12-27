@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Konfigurator – Awesome Long COVID &amp; ME/CFS Web-Erweiterung</title>
+  <title>Configurator – Awesome Long COVID &amp; ME/CFS Embeddable Widget</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <style>
     :root { color-scheme: light; }
@@ -48,116 +48,117 @@
 <body>
 <div class="wrap">
   <header class="page">
-    <h1>Awesome Long COVID &amp; ME/CFS – Konfigurator</h1>
-    <p>Texte, Farben und Funktionen einstellen, Snippet kopieren und auf der eigenen Website einfügen. Die Links werden laufend aus dem GitHub-Projekt geladen.</p>
-    <p class="steps"><strong>So geht's:</strong> 1. Unten anpassen → 2. Snippet kopieren → 3. Auf der eigenen Seite einfügen. Das Snippet verweist auf die zentrale GitHub-URL, damit Updates automatisch ankommen.
-      &nbsp;·&nbsp; <a href="INTEGRATION.md">Kurzanleitung für Betreiber</a> · <a href="README.md">Dokumentation</a>
-      · <a href="examples/minimal.html">Minimalbeispiel</a> · <a href="demo-provider/">Demo-Fremdseite</a></p>
+    <h1>Awesome Long COVID &amp; ME/CFS – Embed Configurator</h1>
+    <p>Set your own texts, colors and features, copy the snippet and paste it into your website. The resource links are loaded live from the GitHub repository.</p>
+    <p class="steps"><strong>How it works:</strong> 1. Adjust the options below → 2. Copy the snippet → 3. Paste it into your page. The snippet points to the central GitHub URL so updates arrive automatically.
+      &nbsp;·&nbsp; <a href="https://github.com/awesome-long-covid-mecfs/awesome-long-covid-mecfs/blob/main/embed/INTEGRATION.md">Quick guide for site owners</a>
+      · <a href="https://github.com/awesome-long-covid-mecfs/awesome-long-covid-mecfs/blob/main/embed/README.md">Documentation</a>
+      · <a href="examples/minimal.html">Minimal example</a> · <a href="demo-provider/">Demo site</a></p>
   </header>
 
   <div class="grid">
     <div>
       <div class="panel">
-        <h2>Konfiguration</h2>
-        <label class="field"><span>Sprache (Startliste)</span>
-          <select id="cfg-lang"><option value="de">Deutsch (links-de.md)</option><option value="en">English (links-en.md)</option></select>
+        <h2>Configuration</h2>
+        <label class="field"><span>Start language</span>
+          <select id="cfg-lang"><option value="en">English (links-en.md)</option><option value="de">Deutsch (links-de.md)</option></select>
         </label>
-        <label class="field"><span>Eigene Überschrift (leer = Original-H1)</span>
-          <input type="text" id="cfg-title" value="Hilfreiche Links">
+        <label class="field"><span>Custom heading (empty = original H1)</span>
+          <input type="text" id="cfg-title" value="Helpful Links">
         </label>
-        <label class="field"><span>Eigene Einleitung (Simple Markdown)</span>
-          <textarea id="cfg-intro">Unsere Link-Sammlung zu ME/CFS, Long COVID und Begleiterkrankungen – aktuell aus dem geprüften GitHub-Projekt eingebunden.</textarea>
+        <label class="field"><span>Custom intro (simple Markdown)</span>
+          <textarea id="cfg-intro">Our curated list of resources on ME/CFS, Long COVID and related conditions – loaded live from the reviewed GitHub project.</textarea>
         </label>
-        <label class="field"><span>Kontakt-E-Mail ([at] optional)</span>
+        <label class="field"><span>Contact email ([at] optional)</span>
           <input type="text" id="cfg-email" value="pe44ngedskekdmdq[at]parse.scitor.io">
         </label>
-        <label class="field"><span>Zusätzlicher Footer-Text</span>
-          <input type="text" id="cfg-footer" value="Ein Angebot Ihres Vereins e.V.">
+        <label class="field"><span>Additional footer text</span>
+          <input type="text" id="cfg-footer" value="Provided by your association">
         </label>
         <label class="field"><span>Theme</span>
-          <select id="cfg-theme"><option value="light">Hell (Standard)</option><option value="dark">Dunkel</option><option value="auto">Automatisch (System)</option></select>
+          <select id="cfg-theme"><option value="light">Light (default)</option><option value="dark">Dark</option><option value="auto">Automatic (system)</option></select>
         </label>
-        <label class="field"><span>Überschriften-Ebene des Widget-Titels</span>
-          <select id="cfg-headingLevel"><option value="1">H1 (alleinstehend)</option><option value="2">H2 (unter eigener H1)</option><option value="3">H3</option></select>
+        <label class="field"><span>Widget heading level</span>
+          <select id="cfg-headingLevel"><option value="1">H1 (standalone)</option><option value="2">H2 (under your own H1)</option><option value="3">H3</option></select>
         </label>
 
-        <h3>Funktionen</h3>
+        <h3>Features</h3>
         <div class="checks">
-          <label><input type="checkbox" id="cfg-search" checked> Suche</label>
-          <label><input type="checkbox" id="cfg-filter" checked> Filter nach Quellenart</label>
-          <label><input type="checkbox" id="cfg-toc"> Themenverzeichnis (optional)</label>
-          <label><input type="checkbox" id="cfg-langSwitch" checked> Sprachauswahl</label>
-          <label><input type="checkbox" id="cfg-expandControls" checked> Alle auf-/zuklappen</label>
-          <label><input type="checkbox" id="cfg-hideTitle"> Widget-Überschrift ausblenden</label>
-          <label><input type="checkbox" id="cfg-showDisclaimer" checked> ⚠️-Hinweis anzeigen</label>
+          <label><input type="checkbox" id="cfg-search" checked> Search</label>
+          <label><input type="checkbox" id="cfg-filter" checked> Filter by source type</label>
+          <label><input type="checkbox" id="cfg-toc"> Topic list (optional)</label>
+          <label><input type="checkbox" id="cfg-langSwitch" checked> Language switcher</label>
+          <label><input type="checkbox" id="cfg-expandControls" checked> Expand / collapse all</label>
+          <label><input type="checkbox" id="cfg-hideTitle"> Hide widget heading</label>
+          <label><input type="checkbox" id="cfg-showDisclaimer" checked> Show ⚠️ notice</label>
         </div>
-        <label class="field"><span>Textlänge</span>
+        <label class="field"><span>Text length</span>
           <select id="cfg-detailMode">
-            <option value="full">Immer ausführlich (Standard)</option>
-            <option value="auto">Automatisch (Kurz bei Suche/schmal)</option>
-            <option value="short">Immer kurz (erster Satz)</option>
+            <option value="full">Always full (default)</option>
+            <option value="auto">Automatic (short while searching/narrow)</option>
+            <option value="short">Always short (first sentence)</option>
           </select>
         </label>
       </div>
 
       <div class="panel">
-        <h2>Design / Farben</h2>
+        <h2>Design / Colors</h2>
         <div class="presets">
           <button type="button" data-preset="standard">Standard</button>
           <button type="button" data-preset="warm">Warm</button>
-          <button type="button" data-preset="vereinsblau">Vereinsblau</button>
-          <button type="button" data-preset="gruen">Grün</button>
+          <button type="button" data-preset="vereinsblau">Blue</button>
+          <button type="button" data-preset="gruen">Green</button>
         </div>
-        <label class="field"><span>Link- &amp; Akzentfarbe</span><div class="color-grid">
+        <label class="field"><span>Link &amp; accent color</span><div class="color-grid">
           <input type="text" id="color-link" value="#2563eb"> <input type="color" data-for="color-link" value="#2563eb">
         </div></label>
-        <label class="field"><span>Kartenfläche</span><div class="color-grid">
+        <label class="field"><span>Card surface</span><div class="color-grid">
           <input type="text" id="color-surface" value="#ffffff"> <input type="color" data-for="color-surface" value="#ffffff">
         </div></label>
-        <label class="field"><span>Hintergrund Flächen</span><div class="color-grid">
+        <label class="field"><span>Section background</span><div class="color-grid">
           <input type="text" id="color-surface-alt" value="#f9fafb"> <input type="color" data-for="color-surface-alt" value="#f9fafb">
         </div></label>
-        <label class="field"><span>Textfarbe</span><div class="color-grid">
+        <label class="field"><span>Text color</span><div class="color-grid">
           <input type="text" id="color-text" value="#111827"> <input type="color" data-for="color-text" value="#111827">
         </div></label>
-        <label class="field"><span>Nebentext / Beschreibungen</span><div class="color-grid">
+        <label class="field"><span>Muted text / descriptions</span><div class="color-grid">
           <input type="text" id="color-muted" value="#6b7280"> <input type="color" data-for="color-muted" value="#6b7280">
         </div></label>
-        <label class="field"><span>Rahmen</span><div class="color-grid">
+        <label class="field"><span>Borders</span><div class="color-grid">
           <input type="text" id="color-border" value="#e5e7eb"> <input type="color" data-for="color-border" value="#e5e7eb">
         </div></label>
-        <label class="field"><span>Eckenradius (z. B. 12px)</span>
+        <label class="field"><span>Corner radius (e.g. 12px)</span>
           <input type="text" id="color-radius" value="12px">
         </label>
-        <label class="field"><span>Schriftfamilie (optional)</span>
-          <input type="text" id="color-font" placeholder="Standard: Inter / Systemschrift">
+        <label class="field"><span>Font family (optional)</span>
+          <input type="text" id="color-font" placeholder="Default: Inter / system font">
         </label>
-        <p class="hint">Alle Werte sind optional; im Snippet erscheinen nur abweichende Farben als CSS-Variablen.</p>
+        <p class="hint">Only values differing from the default appear as CSS variables in the snippet.</p>
       </div>
 
       <div class="panel">
         <details class="adv">
-          <summary>Erweitert: Quelle &amp; Cache</summary>
-          <label class="field"><span>URL von embed.js (automatisch erkannt)</span>
+          <summary>Advanced: Source &amp; Cache</summary>
+          <label class="field"><span>embed.js URL (auto-detected)</span>
             <input type="text" id="cfg-embedUrl">
           </label>
-          <label class="field"><span>Repo (owner/repo)</span>
+          <label class="field"><span>Repository (owner/repo)</span>
             <input type="text" id="cfg-repo" value="awesome-long-covid-mecfs/awesome-long-covid-mecfs">
           </label>
           <label class="field"><span>Branch</span>
             <input type="text" id="cfg-branch" value="main">
           </label>
-          <label class="field"><span>Verfügbare Sprachen (Code:Label|…)</span>
+          <label class="field"><span>Available languages (Code:Label|…)</span>
             <input type="text" id="cfg-languages" value="de:🇩🇪 Deutsch|en:🇬🇧 English">
           </label>
-          <label class="field"><span>Basis-URL-Override (optional, z. B. jsDelivr)</span>
+          <label class="field"><span>Base URL override (optional, e.g. jsDelivr)</span>
             <input type="text" id="cfg-source" placeholder="https://cdn.jsdelivr.net/gh/…@main">
           </label>
-          <label class="field"><span>Cache-TTL (Sekunden, 0 = immer aktuell)</span>
+          <label class="field"><span>Cache TTL (seconds, 0 = always fresh)</span>
             <input type="text" id="cfg-cacheTtl" value="300">
           </label>
-          <label class="field"><span>Format-Diagnose (data-strict)</span>
-            <select id="cfg-strict"><option value="false">Aus</option><option value="true">An (Warnungen in Konsole)</option></select>
+          <label class="field"><span>Format diagnostics (data-strict)</span>
+            <select id="cfg-strict"><option value="false">Off</option><option value="true">On (console warnings)</option></select>
           </label>
         </details>
       </div>
@@ -165,10 +166,10 @@
 
     <div>
       <div class="panel">
-        <h2>Fertiges Einbindungs-Snippet</h2>
-        <p class="hint">Einfach kopieren und in die eigene Seite einfügen. Die URL von <code>embed.js</code> ist die dauerhafte GitHub-URL (im Feld „Erweitert“ anpassbar).</p>
+        <h2>Ready-to-use embed snippet</h2>
+        <p class="hint">Copy and paste into your own page. It points to the central GitHub URL so updates reach your site automatically.</p>
         <pre><code id="snippet"></code></pre>
-        <div class="btns"><button type="button" class="primary" id="btn-copy">Snippet kopieren</button><span class="hint" id="copy-status"></span></div>
+        <div class="btns"><button type="button" class="primary" id="btn-copy">Copy snippet</button><span class="hint" id="copy-status"></span></div>
       </div>
       <div id="preview"></div>
     </div>
@@ -190,15 +191,14 @@
     vereinsblau: { theme:'light', link:'#175b9c', surface:'#ffffff', 'surface-alt':'#eef4fb', text:'#1f2937', muted:'#4b5563', border:'#cbd9e8', radius:'8px', font:'' },
     gruen: { theme:'light', link:'#216b54', surface:'#ffffff', 'surface-alt':'#f4f7f4', text:'#20332b', muted:'#55685f', border:'#d5e2da', radius:'12px', font:'' }
   };
-  // Öffentliche Dauer-URL des Moduls (nach Übernahme in das GitHub-Repo unter /embed/).
-  // Lokal geöffnet -> diese Standard-URL ins Snippet; öffentlich gehostet -> eigene URL automatisch erkennen.
+  // Public permanent URL of the module (after integration into the GitHub repo under /embed/).
+  // When opened locally, use this default; when hosted publicly, auto-detect its own URL.
   var DEFAULT_EMBED_URL = 'https://awesome-long-covid-mecfs.github.io/awesome-long-covid-mecfs/embed/embed.js';
   var isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
   var detected = (document.querySelector('script[src*="embed.js"]') || {}).src || new URL('embed.js', location.href).href;
   var embedUrl = isLocal ? DEFAULT_EMBED_URL : detected;
   document.getElementById('cfg-embedUrl').value = embedUrl;
 
-  // Farbtextfeld <-> Color-Picker synchronisieren
   document.querySelectorAll('input[type="color"][data-for]').forEach(function (picker) {
     picker.addEventListener('input', function () {
       document.getElementById(picker.dataset.for).value = picker.value;
@@ -303,13 +303,12 @@
   }
   document.getElementById('btn-copy').addEventListener('click', function () {
     navigator.clipboard.writeText(document.getElementById('snippet').textContent).then(function () {
-      document.getElementById('copy-status').textContent = 'Kopiert ✓';
+      document.getElementById('copy-status').textContent = 'Copied ✓';
       setTimeout(function () { document.getElementById('copy-status').textContent = ''; }, 2000);
     }).catch(function () {
-      document.getElementById('copy-status').textContent = 'Kopieren nicht möglich – bitte markieren';
+      document.getElementById('copy-status').textContent = 'Copy failed – please select manually';
     });
   });
-  // Änderungen an Feldern sofort übernehmen
   document.querySelectorAll('input, select, textarea').forEach(function (field) {
     if (field.type === 'color' || field.id === 'cfg-embedUrl') return;
     field.addEventListener('change', function () { apply(false); });

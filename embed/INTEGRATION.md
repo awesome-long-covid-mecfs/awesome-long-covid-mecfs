@@ -4,53 +4,53 @@ sitemap: false
 search_exclude: true
 ---
 
-# Kurzanleitung für Website-Betreiber
+# Quick guide for website owners
 
-Die Linkliste auf Ihrer Website immer aktuell halten – ohne selbst Links zu pflegen. Die Einträge werden beim Aufruf direkt aus dem GitHub-Projekt „Awesome Long COVID & ME/CFS Resources“ geladen.
+Publish the curated link list on your own website without maintaining a copy. The entries are loaded live from the [`awesome-long-covid-mecfs`](https://github.com/awesome-long-covid-mecfs/awesome-long-covid-mecfs) GitHub repository.
 
-## Am einfachsten: Konfigurator nutzen
+## Easiest way: use the configurator
 
-Öffne [`index.html`](index.html) (z. B. lokal oder auf dem bereitgestellten Ordner): Dort lassen sich Überschrift, Einleitung, E-Mail, Farben und Funktionen mit **Live-Vorschau** einstellen und das fertige Snippet kopieren. Die URL von `embed.js` wird dabei automatisch erkannt.
+Open the [configurator](index.html) (locally or from the hosted `embed/` folder): set your heading, intro, email, colors and features with a **live preview**, then copy the ready-to-use snippet. The `embed.js` URL is detected automatically.
 
-Oder direkt von Hand:
+Or write the snippet by hand:
 
-## In 3 Schritten einbinden
+## Integrate in 3 steps
 
-1. **Nichts installieren:** Das Snippet lädt `embed.js` von der zentralen GitHub-URL (`…/awesome-long-covid-mecfs/embed/embed.js`). Sie müssen nur das Snippet auf Ihrer Seite einfügen (den Konfigurator können Sie dafür unter `…/awesome-long-covid-mecfs/embed/` öffnen).
-2. **Snippet auf die gewünschte Seite einfügen** (z. B. `/links`):
+1. **Nothing to install:** the snippet loads `embed.js` from the central GitHub URL (`…/awesome-long-covid-mecfs/embed/embed.js`). You only paste the snippet into your own page (open the configurator at `…/awesome-long-covid-mecfs/embed/` to generate it).
+2. **Paste this snippet on your `/links` page** (or any page that accepts HTML):
 
 ```html
 <div id="awesome-list"></div>
-<script src="https://IHRE-DOMAIN.de/awesomelist-web/embed.js"
+<script src="https://awesome-long-covid-mecfs.github.io/awesome-long-covid-mecfs/embed/embed.js"
         data-target="#awesome-list"
-        data-lang="de"
-        data-title="Hilfreiche Links"
-        data-intro="Geprüfte Links zu ME/CFS, Long COVID und Begleiterkrankungen."
-        data-email="kontakt[at]ihre-website.de"
-        data-footer="Ein Angebot von Ihrem Verein e.V."
+        data-lang="en"
+        data-title="Helpful Links"
+        data-intro="Our curated list of resources on ME/CFS, Long COVID and related conditions."
+        data-email="contact[at]your-website.org"
+        data-footer="Provided by Your Association e.V."
         defer></script>
 ```
 
-3. **Eigene Werte anpassen** – vor allem **`data-email`**: Ohne diese Angabe wird die Kontaktadresse des Originalprojekts (`pe44ngedskekdmdq[at]parse.scitor.io`) angezeigt. Für die eigene Website bitte die eigene Adresse eintragen (`[at]` wird im Mailto-Link zu `@` aufgelöst und schützt vor Spam-Crawlern).
+3. **Adjust your own values** – especially **`data-email`**: without it, the original project's contact address (`pe44ngedskekdmdq[at]parse.scitor.io`) is shown. Enter your own address for your website (`[at]` becomes `@` in the `mailto:` link and helps deter spam crawlers).
 
-   > **Wichtig bei eigener E-Mail-Adresse:** Bitte richte eine **Weiterleitung** an `pe44ngedskekdmdq@parse.scitor.io` ein. So erreichen Link-Vorschläge und Meldungen zu defekten Links weiterhin die Pflege des GitHub-Projekts, auch wenn Besucher deine Vereinsadresse sehen und anschreiben.
+> **Important when using your own email address:** please set up **email forwarding** to `pe44ngedskekdmdq@parse.scitor.io`. This ensures suggestions for new links and reports of broken links still reach the maintainers even when visitors write to your association's address.
 
-Das war es. Bei Änderungen an der GitHub-Liste erscheinen die neuen Links automatisch; auch Updates am Embed-Modul kommen automatisch an, solange `embed.js` unter derselben URL liegt.
+That's it. Changes in the GitHub list appear automatically; updates to `embed.js` reach your page automatically because the snippet points to the single central URL.
 
-## Häufige Anpassungen
+## Common adjustments
 
-| Was? | Wie? |
+| What? | How? |
 |---|---|
-| **Startsprache** | `data-lang="en"` für die englische Liste (Standard: `de`) |
-| **Sprachumschalter** | `data-languages="de:🇩🇪 Deutsch\|en:🇬🇧 English"`, mit `data-lang-switch="false"` ausblenden |
-| **Eigene Farben/Schrift** | CSS-Variablen auf `#awesome-list` setzen (siehe unten) |
-| **Keine doppelte Überschrift** | Wenn die Seite schon eine `<h1>` hat: `data-hide-title="true"` (oder `data-heading-level="2"` für eine eigene Unterüberschrift) |
-| **Themenverzeichnis / weitere Funktionen** | Themenverzeichnis ist standardmäßig aus (`data-toc="true"` zum Anzeigen); Suche/Filter/Auf-zuklappen mit `data-search="false"` usw. abschaltbar |
-| **Kurze statt lange Texte** (optional) | `data-detail-mode="short"` (erster Satz) oder `"auto"` (kurz bei Suche/schmalem Display); Standard ist immer ausführlich |
+| **Start language** | `data-lang="de"` for the German list (default in the widget: `de`; both lists contain different sources) |
+| **Language switcher** | `data-languages="de:🇩🇪 Deutsch\|en:🇬🇧 English"`; hide with `data-lang-switch="false"` |
+| **Own colors/fonts** | Set CSS variables on `#awesome-list` (see below) |
+| **No duplicate heading** | If your page already has an `<h1>`: `data-hide-title="true"` (or `data-heading-level="2"` for a subheading) |
+| **Topic list / other features** | Topic list is off by default (`data-toc="true"` to show it); toggle search/filter/expand with `data-search="false"` etc.; hide the ⚠️ notice with `data-show-disclaimer="false"` |
+| **Short instead of full text** (optional) | `data-detail-mode="short"` (first sentence) or `"auto"` (short while searching/narrow); default is always full descriptions |
 
-### Design anpassen
+### Design customization
 
-Das Standard-Design ist schlicht und orientiert sich an der Beispielseite `mecfs-paivs-hilfe.de/links`. Farben, Eckenradius und Schrift lassen sich mit wenigen Variablen an Ihre Seite anpassen:
+The default design is clean and inspired by `mecfs-paivs-hilfe.de/links`. Colors, corner radius and font can be adjusted with a few CSS variables:
 
 ```html
 <style>
@@ -67,15 +67,14 @@ Das Standard-Design ist schlicht und orientiert sich an der Beispielseite `mecfs
 </style>
 ```
 
-Weitere Presets stehen in `embed.css` (`data-al-preset="warm"` oder `"vereinsblau"`). Die komplette Variablenliste steht in der [`README.md`](README.md).
+The configurator generates this `<style>` block for you. `embed.css` also contains two example presets (`data-al-preset="warm"` and `"vereinsblau"`); the full variable list is in [`README.md`](README.md).
 
-## Gut zu wissen
+## Good to know
 
-- **Hinweise:** Der ⚠️-Hinweis „keine medizinische Beratung“ ist standardmäßig sichtbar und mit `data-show-disclaimer="false"` abschaltbar (bitte dann einen eigenen Hinweis auf Ihrer Seite vorsehen). Quellenangabe an das Originalprojekt und CC-BY-SA-4.0 bleiben fest enthalten.
-- **Impressum & Datenschutz:** Diese Links bleiben Teil Ihrer eigenen Website (z. B. Footer) und werden nicht vom eingebetteten Modul erzeugt.
-- **Datenschutz:** Keine Cookies, kein Tracking, keine externen Schriften/Skripte. Nur ein lokaler Cache im Browser (`localStorage`).
-- **Strenger Datenschutz/CSP:** Erlaubt Ihre Website `connect-src` und `style-src 'self'` ohne `'unsafe-inline'`, `embed.css` per `<link>` laden und `data-inject-css="false"` setzen (Details in `README.md`).
-- **Testen:** `index.html` im Ordner ist ein interaktives Test-Dashboard mit Snippet-Generator; `demo-provider/` zeigt eine komplette Fremdseite mit `/links`-Unterseite.
-- **Erweiterungen:** Optionen sind vorwärtskompatibel (unbekannte `data-*`-Attribute werden ignoriert); eigene Oberflächetexte und Diagnose-Modus (`data-strict="true"`) stehen in `README.md`.
+- **Notices:** The ⚠️ notice “not medical advice” is shown by default and can be hidden with `data-show-disclaimer="false"` (please provide your own notice on your site then). Attribution to the original project and the CC BY-SA 4.0 notice always remain.
+- **Imprint & privacy:** These links stay part of your own website (e.g. your footer) and are not generated by the embedded module.
+- **Privacy:** No cookies, no tracking, no external fonts or scripts; only a local browser cache (`localStorage`).
+- **Extensibility:** Unknown `data-*` attributes are ignored, and custom UI texts can be set via `window.AwesomeListConfig.i18n` (see `README.md`).
+- **Testing:** `index.html` in this folder is an interactive configurator with live preview; `demo-provider/` shows a complete example of another website with a `/links` subpage.
 
-Bei Fragen zur Einbindung: `pe44ngedskekdmdq[at]parse.scitor.io`.
+Questions about integrating: `pe44ngedskekdmdq[at]parse.scitor.io`.
