@@ -679,7 +679,8 @@
     var globals = typeof globalThis !== 'undefined' ? globalThis : window;
     var custom = globals.AwesomeListConfig && globals.AwesomeListConfig.i18n;
     if (custom && typeof custom === 'object') {
-      var override = custom[lang] || custom['*'];
+      var base = String(lang || '').split('-')[0].toLowerCase();
+      var override = custom[lang] || custom[base] || custom['*'];
       if (override && typeof override === 'object') return Object.assign({}, base, override);
     }
     return base;
@@ -945,7 +946,7 @@
         var val = attrs[i].value;
         if (/^files[A-Z]/.test(key)) {
           cfg.files[key.slice(5).toLowerCase()] = val;
-        } else if (['search', 'filter', 'toc', 'langSwitch', 'expandControls', 'injectCss', 'hideTitle', 'showDisclaimer', 'strict'].indexOf(key) >= 0) {
+        } else if (['search', 'filter', 'toc', 'langSwitch', 'expandControls', 'injectCss', 'hideTitle', 'showDisclaimer', 'strict', 'textToggle', 'themeToggle'].indexOf(key) >= 0) {
           cfg[key] = toBool(val, cfg[key]);
         } else if (key === 'cacheTtl' || key === 'timeout') {
           cfg[key] = parseInt(val, 10) || 0;
@@ -1094,24 +1095,27 @@
         if (cur.tagName === 'DETAILS') cur.open = true;
         cur = cur.parentElement;
       }
-      if (scroll) node.scrollIntoView({ block: 'start' });
+      if (scroll && node.tagName === 'DETAILS') node.scrollIntoView({ block: 'start' });
       return true;
     }
     function openFromHash(scroll) {
-      if (location.hash) openAnchor(location.hash.slice(1), scroll);
+      var id = location.hash.slice(1);
+      // Nur eigene Kategorie-Anker behandeln, nicht Host-Anker wie #preview
+      if (/^al\d+-kat-/.test(id)) openAnchor(id, scroll);
     }
 
     function buildShell() {
       ui.header = el('header', { class: 'al-header' });
       ui.toolbar = el('div', { class: 'al-toolbar' });
       ui.status = el('div', { class: 'al-status', 'aria-live': 'polite', role: 'status' });
+      ui.alert = el('div', { class: 'al-sr-only', role: 'alert', 'aria-live': 'assertive' });
       ui.layout = el('div', { class: 'al-layout' });
       ui.toc = el('nav', { class: 'al-toc', ariaLabel: t('tocTitle') });
       ui.sections = el('div', { class: 'al-sections' });
       ui.legend = el('div', { class: 'al-legend-wrap' });
       ui.footer = el('footer', { class: 'al-footer' });
       ui.layout.append(ui.toc, ui.sections);
-      container.append(ui.header, ui.toolbar, ui.status, ui.layout, ui.legend, ui.footer);
+      container.append(ui.header, ui.toolbar, ui.status, ui.alert, ui.layout, ui.legend, ui.footer);
     }
 
     function renderStatus(kind) {
@@ -1119,6 +1123,7 @@
       ui.status.hidden = false;
       ui.status.setAttribute('role', kind === 'error' ? 'alert' : 'status');
       ui.status.setAttribute('aria-live', kind === 'error' ? 'assertive' : 'polite');
+      ui.alert.textContent = kind === 'error' ? (t('errorTitle') + ' ' + t('errorHint')) : '';
       ui.toolbar.hidden = true;
       ui.layout.hidden = true;
       ui.legend.hidden = true;

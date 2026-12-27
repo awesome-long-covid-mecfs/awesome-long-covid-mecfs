@@ -199,10 +199,10 @@
   var colorKeys = C.SAFE_COLOR_KEYS.concat(['radius','font']);
   var DEFAULTS = C.DEFAULTS;
   var PRESETS = {
-    standard: { theme:'light', link:'#2563eb', surface:'#ffffff', 'surface-alt':'#f9fafb', text:'#111827', muted:'#6b7280', border:'#e5e7eb', radius:'12px', font:'' },
-    warm: { theme:'light', link:'#8a4b20', surface:'#fffdf8', 'surface-alt':'#f7f3eb', text:'#2d2a26', muted:'#665f56', border:'#e3dacb', radius:'14px', font:'' },
-    vereinsblau: { theme:'light', link:'#175b9c', surface:'#ffffff', 'surface-alt':'#eef4fb', text:'#1f2937', muted:'#4b5563', border:'#cbd9e8', radius:'8px', font:'' },
-    gruen: { theme:'light', link:'#216b54', surface:'#ffffff', 'surface-alt':'#f4f7f4', text:'#20332b', muted:'#55685f', border:'#d5e2da', radius:'12px', font:'' }
+    standard: { link:'#2563eb', surface:'#ffffff', 'surface-alt':'#f9fafb', text:'#111827', muted:'#6b7280', border:'#e5e7eb', radius:'12px', font:'' },
+    warm: { link:'#8a4b20', surface:'#fffdf8', 'surface-alt':'#f7f3eb', text:'#2d2a26', muted:'#665f56', border:'#e3dacb', radius:'14px', font:'' },
+    vereinsblau: { link:'#175b9c', surface:'#ffffff', 'surface-alt':'#eef4fb', text:'#1f2937', muted:'#4b5563', border:'#cbd9e8', radius:'8px', font:'' },
+    gruen: { link:'#216b54', surface:'#ffffff', 'surface-alt':'#f4f7f4', text:'#20332b', muted:'#55685f', border:'#d5e2da', radius:'12px', font:'' }
   };
   var DEFAULT_EMBED_URL = 'https://awesome-long-covid-mecfs.github.io/awesome-long-covid-mecfs/embed/embed.js';
   var isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
@@ -247,7 +247,6 @@
     btn.addEventListener('click', function () {
       var p = PRESETS[btn.dataset.preset];
       if (!p) return;
-      document.getElementById('cfg-theme').value = p.theme;
       colorKeys.forEach(function (k) {
         var id = 'color-' + k;
         document.getElementById(id).value = p[k] || '';
@@ -317,6 +316,7 @@
   });
   function start() {
     if (!window.AwesomeList || !C) { setTimeout(start, 50); return; }
+    if (location.hash === '#preview') history.replaceState(null, '', location.pathname + location.search);
     loadLanguagesFromManifest();
     apply(false);
   }

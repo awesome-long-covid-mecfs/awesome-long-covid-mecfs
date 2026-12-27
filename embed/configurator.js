@@ -128,6 +128,7 @@
       if (k === 'languages' && (!cfg.languages || cfg.languages === manifestLanguages)) return;
       if (k === 'languagesUrl' && !cfg.languagesUrl) return;
       if (k === 'lang' && !cfg.lang) return;
+      if ((k === 'textToggle' || k === 'themeToggle') && (cfg[k] === 'false' || cfg[k] === false)) return;
       var v = cfg[k];
       if (v === '' || v === null || v === undefined) return;
       lines.push('        ' + attrName(k) + '="' + esc(v) + '"');

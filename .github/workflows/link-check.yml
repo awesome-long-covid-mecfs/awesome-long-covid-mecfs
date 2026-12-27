@@ -43,3 +43,19 @@ jobs:
           node embed/tests/parser.test.js
           node embed/tests/parity.test.js
           node embed/tests/configurator.test.js
+
+  embed-browser-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: Lokalen Server und Chrome starten
+        run: |
+          (cd embed && python3 -m http.server 8766 --bind 127.0.0.1 >/dev/null 2>&1 &)
+          (google-chrome --headless=new --no-sandbox --disable-gpu --remote-debugging-port=9222 --user-data-dir=$RUNNER_TEMP/chrome about:blank >/dev/null 2>&1 &)
+          sleep 3
+
+      - name: Browser-Integrationstests ausfuehren
+        run: cd embed && BASE_URL=http://127.0.0.1:8766 CHROME_PORT=9222 node tests/browser.test.js

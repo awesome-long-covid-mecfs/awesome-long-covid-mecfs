@@ -4,7 +4,7 @@
  * Optionaler Browser-Integrationstest über Chrome DevTools Protocol.
  * Voraussetzung: lokaler HTTP-Server mit Root = embed/ dieses Repos und Chrome mit --remote-debugging-port.
  *
- *   python3 -m http.server 8765 &
+ *   python3 -m http.server 8766 &
  *   google-chrome --headless=new --no-sandbox --disable-gpu --remote-debugging-port=9222 about:blank &
  *   BASE_URL=http://127.0.0.1:8766 CHROME_PORT=9222 node tests/browser.test.js
  */
@@ -332,6 +332,31 @@ async function main() {
       linkW:Math.round(document.querySelector('#preview .al-contact-link')?.getBoundingClientRect().width||0)})`);
     assert.ok(narrow.scroll <= narrow.inner, 'Ueberlauf bei 320 px: ' + JSON.stringify(narrow));
     await send('Emulation.clearDeviceMetricsOverride', {});
+
+    // Toggle-Buttons standardmäßig aus (auch im Konfigurator-Preview)
+    await navigate('/index.html');
+    const togglesOff = await evalJS(`({
+      textBtn:!!document.querySelector('#preview .al-text-toggle'),
+      themeBtn:!!document.querySelector('#preview .al-theme-toggle'),
+      snippet:document.getElementById('snippet').textContent
+    })`);
+    assert.equal(togglesOff.textBtn, false);
+    assert.equal(togglesOff.themeBtn, false);
+    assert.ok(!togglesOff.snippet.includes('data-text-toggle'));
+    assert.ok(!togglesOff.snippet.includes('data-theme-toggle'));
+    await evalJS(`(()=>{const c=document.getElementById('cfg-textToggle');c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+    await wait(600);
+    assert.equal(await evalJS(`!!document.querySelector('#preview .al-text-toggle')`), true);
+    assert.ok((await evalJS(`document.getElementById('snippet').textContent`)).includes('data-text-toggle="true"'));
+
+    // Kein #preview-Sprung beim Umschalten einer Option
+    await send('Page.navigate', { url: BASE + '/index.html#preview' });
+    await wait(2500);
+    await evalJS('scrollTo(0,0)');
+    await wait(200);
+    await evalJS(`(()=>{const c=document.getElementById('cfg-toc');c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+    await wait(500);
+    assert.equal(await evalJS('Math.round(scrollY)'), 0, 'Seite springt beim Optionswechsel zu #preview');
 
     await send('Emulation.setEmulatedMedia', { features: [] });
 
