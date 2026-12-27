@@ -120,10 +120,10 @@
 .al-root details.al-cat>summary{cursor:pointer;list-style:none;padding:.8rem 1rem;display:flex;flex-wrap:wrap;align-items:baseline;gap:.3rem .55rem;
   font-weight:700;color:var(--al-text);border-radius:var(--al-radius)}
 .al-root details.al-cat>summary::-webkit-details-marker{display:none}
-.al-root details.al-cat>summary::before{content:"▸";color:var(--al-muted);font-size:.9rem}
+.al-root details.al-cat>summary::before{content:"▸";color:var(--al-muted);font-size:.9rem;flex:none}
 .al-root details.al-cat[open]>summary::before{content:"▾"}
 .al-root details.al-cat>summary:hover{background:var(--al-surface-alt)}
-.al-root details.al-cat>summary .al-cat-name{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;font-size:1.06rem}
+.al-root details.al-cat>summary .al-cat-name{flex:1 1 0;min-width:0;overflow-wrap:anywhere;font-size:1.06rem}
 .al-root details.al-cat>summary .al-cat-crumb{font-size:.82rem;font-weight:400;color:var(--al-muted)}
 .al-root details.al-cat>summary .al-cat-crumb::before{content:"·";margin-right:.5rem;color:var(--al-border-strong)}
 .al-root details.al-cat>summary .al-cat-count{color:var(--al-muted);font-size:.82rem;font-weight:400;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -131,10 +131,10 @@
 .al-root details.al-subcat{margin:.6rem 0 .6rem 1rem}
 .al-root details.al-subcat>summary{font-weight:650;padding:.35rem .2rem;cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;gap:.2rem .5rem;align-items:baseline}
 .al-root details.al-subcat>summary::-webkit-details-marker{display:none}
-.al-root details.al-subcat>summary::before{content:"▸";color:var(--al-muted);font-size:.85rem}
+.al-root details.al-subcat>summary::before{content:"▸";color:var(--al-muted);font-size:.85rem;flex:none}
 .al-root details.al-subcat[open]>summary::before{content:"▾"}
 .al-root details.al-subcat>summary:hover{color:var(--al-link)}
-.al-root details.al-subcat>summary .al-cat-name{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.al-root details.al-subcat>summary .al-cat-name{flex:1 1 0;min-width:0;overflow-wrap:anywhere}
 .al-root details.al-subcat>summary .al-cat-crumb{font-size:.8rem;font-weight:400;color:var(--al-muted)}
 .al-root details.al-subcat>summary .al-cat-count{color:var(--al-muted);font-size:.8rem;font-weight:400}
 .al-root .al-subcat-body{padding:.1rem 0 .2rem .6rem;border-left:1px solid var(--al-border)}

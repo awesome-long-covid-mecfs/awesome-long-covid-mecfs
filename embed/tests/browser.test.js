@@ -339,6 +339,18 @@ async function main() {
     assert.ok(narrow.scroll <= narrow.inner, 'Ueberlauf bei 320 px: ' + JSON.stringify(narrow));
     const padL = parseFloat(await evalJS(`getComputedStyle(document.getElementById('preview')).paddingLeft`));
     assert.ok(padL >= 12, 'Preview-Innenabstand auf Mobil zu klein: ' + padL + 'px');
+
+    // Mobiler Kategorie-Titel neben dem Aufklapp-Pfeil (nicht in einer neuen Zeile)
+    await evalJS('scrollTo(0,0)');
+    await navigate('/demo-provider/links/index.html');
+    const arrow = await evalJS(`(()=>{
+      const d=[...document.querySelectorAll('#links details')].find(x=>x.querySelector(':scope > summary .al-cat-name')?.textContent.includes('Material für Praxis'));
+      const p=d.closest('details.al-cat'); if(p) p.open=true;
+      const s=d.querySelector(':scope > summary'), n=s.querySelector('.al-cat-name');
+      return {sy:s.getBoundingClientRect().y, ny:n.getBoundingClientRect().y, nx:n.getBoundingClientRect().x, sx:s.getBoundingClientRect().x};
+    })()`);
+    assert.ok(Math.abs(arrow.ny - arrow.sy) < 18, 'Kategorietitel beginnt nicht in der Pfeilzeile: ' + JSON.stringify(arrow));
+    assert.ok(arrow.nx > arrow.sx + 8, 'Kategorietitel überlappt den Pfeil');
     await send('Emulation.clearDeviceMetricsOverride', {});
 
     // Toggle-Buttons standardmäßig aus (auch im Konfigurator-Preview)
