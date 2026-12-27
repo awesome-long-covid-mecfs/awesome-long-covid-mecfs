@@ -17,6 +17,7 @@ plugins:
 # links-en.md als Startseite (siehe dortiges permalink: /).
 exclude:
   - README.md
+  - embed/tests
 
 relative_links:
   enabled: true
