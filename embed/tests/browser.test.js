@@ -136,6 +136,45 @@ async function main() {
     })()`);
     assert.equal(parenLink, 'https://example.org/Foo_(bar).pdf');
 
+    // Sprach-Querverweis wechselt intern zur eingebetteten englischen Liste
+    await navigate('/demo-provider/links/index.html');
+    const crossLink = await evalJS(`(()=>{
+      const a=[...document.querySelectorAll('#links .al-cat-body p.al-intro a')].find(x=>x.textContent.includes('Open Source Projects / Code'));
+      return a ? {lang:a.dataset.alLangLink, anchor:a.dataset.alAnchor, target:a.target, href:a.getAttribute('href')} : null;
+    })()`);
+    assert.equal(crossLink.lang, 'en');
+    assert.equal(crossLink.anchor, 'open-source-projects--code');
+    assert.notEqual(crossLink.target, '_blank');
+    await evalJS(`(()=>{[...document.querySelectorAll('#links .al-cat-body p.al-intro a[data-al-lang-link="en"]')].find(x=>x.textContent.includes('Open Source Projects / Code')).click();})()`);
+    await wait(2500);
+    const afterSwitch = await evalJS(`(()=>{
+      const r=document.getElementById('links');
+      const open=[...r.querySelectorAll('details[open] > summary .al-cat-name')].map(e=>e.textContent);
+      return {lang:r.getAttribute('lang'), entries:r.querySelectorAll('li.al-entry').length, open};
+    })()`);
+    assert.equal(afterSwitch.lang, 'en');
+    assert.equal(afterSwitch.entries, enList.totalEntries);
+    assert.ok(afterSwitch.open.some(t => /Open Source Projects/i.test(t)), 'Zielkategorie nicht geoeffnet: ' + afterSwitch.open.join(', '));
+
+    // Dark/Auto im Konfigurator (Review: gemischte Theme-Variablen)
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
+    await navigate('/index.html');
+    for (const theme of ['dark', 'auto']) {
+      await evalJS(`(()=>{const s=document.getElementById('cfg-theme');s.value='${theme}';s.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+      await wait(600);
+      const th = await evalJS(`(()=>{
+        const r=document.getElementById('preview'), cs=getComputedStyle(r);
+        return {theme:r.dataset.alTheme, surface:cs.getPropertyValue('--al-surface').trim(), text:cs.getPropertyValue('--al-text').trim(),
+          warn:getComputedStyle(r.querySelector('.al-callout--warn')).backgroundColor, accentSoft:cs.getPropertyValue('--al-accent-soft').trim()};
+      })()`);
+      assert.equal(th.theme, theme);
+      assert.equal(th.surface, '#171e2b', 'Dark-Surface fehlt bei ' + theme);
+      assert.equal(th.text, '#e2e6ea', 'Dark-Text fehlt bei ' + theme);
+      assert.equal(th.warn, 'rgb(33, 26, 12)', 'Dark-Warnbox fehlt bei ' + theme);
+      assert.notEqual(th.accentSoft, 'undefined');
+    }
+    await send('Emulation.setEmulatedMedia', { features: [] });
+
     assert.deepEqual(errors, [], 'Browser-Konsolenfehler: ' + errors.join('; '));
     console.log('Alle Browser-Integrationstests bestanden.');
   } finally {

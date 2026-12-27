@@ -72,7 +72,7 @@ All options are set as `data-*` attributes on the `<script>` tag (or on the targ
 
 ## Design customization
 
-The easiest way is the [configurator](index.html): try colors, radius and font with a live preview (including presets “Standard”, “Warm”, “Blue”, “Green”) and copy the generated `<style>` snippet.
+The easiest way is the [configurator](index.html): try colors, radius and font with a live preview (including presets “Standard”, “Warm”, “Blue”, “Green”) and copy the generated `<style>` snippet. Custom preview colors are scoped to the chosen theme so `dark` and `auto` keep their dark tokens intact.
 
 `embed.js` injects its base styles at the very beginning of `<head>`, so host-page rules on the container or `.al-root` win at equal specificity. All colors, spacing and fonts use CSS custom properties:
 
@@ -104,7 +104,7 @@ The easiest way is the [configurator](index.html): try colors, radius and font w
 - Full descriptions by default, optional short-text mode; warning/info boxes under entries and category-level callouts; nested sub-links and cross-language notes
 - Marker legend from `MARKERS.md` **below** the links
 - Prominent contact box and short language hint (“Resources in other countries/languages”) with vertically stacked language choices
-- Language switcher: loads only the requested language (no unnecessary double fetch); clicking a topic link or opening a hash URL expands the target category automatically
+- Language switcher: loads only the requested language (no unnecessary double fetch); clicking a topic link or opening a hash URL expands the target category automatically; cross-language links inside notes (e.g. `links-en.md#open-source-projects--code`) switch to the embedded list of that language and open the target category instead of leaving the page for GitHub
 - Accessible HTML, visible keyboard focus, `prefers-reduced-motion`, responsive layout (container queries), print styles
 
 ## Loading performance & freshness

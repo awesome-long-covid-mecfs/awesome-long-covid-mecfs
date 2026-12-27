@@ -269,11 +269,35 @@
     document.getElementById('snippet').textContent = C.buildSnippet(cfg, colors, url, manifestLanguages);
 
     var host = document.getElementById('preview');
+    // Keine Inline-Variablen auf #preview: die würden data-al-theme="dark"/auto ueberschreiben.
+    Object.keys(C.VAR_MAP).forEach(function (k) { host.style.removeProperty(C.VAR_MAP[k]); });
+    var style = document.getElementById('al-config-colors');
+    if (!style) {
+      style = document.createElement('style');
+      style.id = 'al-config-colors';
+      document.head.append(style);
+    }
+    // Nur tatsaechlich geaenderte Farben als Scope-Regel; abhaengig vom gewaehlten Theme
+    var decls = [];
     var derived = C.derivedColors(colors);
     Object.keys(C.VAR_MAP).forEach(function (k) {
-      var v = Object.prototype.hasOwnProperty.call(derived, k) ? derived[k] : (colors[k] || (DEFAULTS[k] === '' ? '' : DEFAULTS[k]));
-      host.style.setProperty(C.VAR_MAP[k], v);
+      var v = Object.prototype.hasOwnProperty.call(derived, k) ? derived[k] : colors[k];
+      if (v && v !== DEFAULTS[k] && !(cfg.theme === 'dark' && k === 'accent-soft')) {
+        decls.push('      ' + C.VAR_MAP[k] + ': ' + v + ';');
+      }
     });
+    var rules = '';
+    if (decls.length) {
+      var body = decls.join('\n');
+      if (cfg.theme === 'light') {
+        rules = '#preview .al-root[data-al-theme="light"] {\n' + body + '\n}\n';
+      } else if (cfg.theme === 'dark') {
+        rules = '#preview .al-root[data-al-theme="dark"] {\n' + body + '\n}\n';
+      } else {
+        rules = '@media (prefers-color-scheme: light) {\n#preview .al-root[data-al-theme="auto"] {\n' + body + '\n}\n}\n';
+      }
+    }
+    style.textContent = rules;
     if (host._awesomeList) host._awesomeList.destroy();
     host.textContent = '';
     var fake = document.createElement('script');

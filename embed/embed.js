@@ -376,7 +376,7 @@
   }
 
   /** Einfaches Inline-Markdown: **fett**, `code`, [Text](URL). Immer als Textknoten. */
-  function renderInline(text, container, baseHref) {
+  function renderInline(text, container, baseHref, onLink) {
     container.textContent = '';
     if (!text) return container;
     var re = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(((?:[^()]|\([^()]*\))+)\))/g;
@@ -386,7 +386,7 @@
       pushPlain(text.slice(last, m.index));
       var token = m[0];
       if (token.startsWith('**') && token.endsWith('**')) {
-        append(container, renderInline(token.slice(2, -2), el('strong'), baseHref));
+        append(container, renderInline(token.slice(2, -2), el('strong'), baseHref, onLink));
       } else if (token.startsWith('`') && token.endsWith('`')) {
         append(container, el('code', { text: token.slice(1, -1) }));
       } else {
@@ -395,9 +395,9 @@
         var linkBase = /^(\/|\.\.?\/)/.test(lm[2]) ? document.baseURI : (baseHref || document.baseURI);
         var href = lm && safeUrl(lm[2], linkBase);
         if (href) {
-          append(container, renderInline(lm[1], el('a', {
-            href: href, rel: 'noopener noreferrer', target: '_blank'
-          }), baseHref));
+          var anchor = el('a', { href: href, rel: 'noopener noreferrer', target: '_blank' });
+          if (onLink) onLink(anchor, lm[2], href);
+          append(container, renderInline(lm[1], anchor, baseHref, onLink));
         } else {
           pushPlain(token);
         }
@@ -923,6 +923,52 @@
     function plural(n, one, many) { return n === 1 ? one : many; }
     function baseHref() { return state.data && state.data.blobBase ? state.data.blobBase : ''; }
 
+    var pendingAnchor = '';
+
+    function normalizeAnchor(s) {
+      return String(s || '').toLowerCase().replace(/[^a-z0-9äöüß]+/g, '');
+    }
+    function knownLanguageFiles() {
+      var map = {};
+      languageEntries().forEach(function (e) {
+        var file = (state.cfg.files && state.cfg.files[e.code]) ||
+          (state.data && state.data.manifest && (state.data.manifest.find(function (m) { return m.code === e.code; }) || {}).file) ||
+          ('links-' + e.code + '.md');
+        map[file] = e.code;
+      });
+      return map;
+    }
+    /** Interne Sprach-Querverweise (z. B. links-en.md#sibo) wechseln die eingebettete Liste. */
+    function decorateLanguageLink(a, rawHref) {
+      var m = /^(?:.*\/)?(links-[a-z]{2,3}\.md)(?:#(.+))?$/.exec(String(rawHref || ''));
+      if (!m || !state.cfg.langSwitch) return;
+      var map = knownLanguageFiles();
+      var code = map[m[1]];
+      if (!code || code === state.lang) return;
+      a.removeAttribute('target');
+      a.dataset.alLangLink = code;
+      a.dataset.alAnchor = m[2] || '';
+      a.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        pendingAnchor = m[2] || '';
+        switchLanguage(code);
+      });
+    }
+    function openCategoryByAnchor(anchor) {
+      var target = normalizeAnchor(anchor);
+      function walk(nodes) {
+        for (var i = 0; i < nodes.length; i++) {
+          var n = nodes[i];
+          if (normalizeAnchor(n.id.slice(4)) === target || normalizeAnchor(n.title) === target) {
+            return openAnchor(domId(n.id), true);
+          }
+          if (walk(n.children)) return true;
+        }
+        return false;
+      }
+      return walk(state.data.list.categories);
+    }
+
     function openAnchor(id, scroll) {
       var node = document.getElementById(id);
       if (!node || !container.contains(node)) return false;
@@ -1072,7 +1118,12 @@
       renderFooter();
       applyFilters();
       restoreUiState(saved);
-      openFromHash(!state.renderedOnce);
+      if (pendingAnchor) {
+        var a = pendingAnchor; pendingAnchor = '';
+        openCategoryByAnchor(a);
+      } else {
+        openFromHash(!state.renderedOnce);
+      }
       state.renderedOnce = true;
     }
 
@@ -1084,7 +1135,7 @@
         ui.header.append(el('h' + titleLevel, { class: 'al-title', text: titleText }));
       }
       if (state.cfg.intro) {
-        ui.header.append(el('p', { class: 'al-intro' }, renderInline(state.cfg.intro, el('span'), baseHref())));
+        ui.header.append(el('p', { class: 'al-intro' }, renderInline(state.cfg.intro, el('span'), baseHref(), decorateLanguageLink)));
       }
       // Hinweis (standardmäßig an, über data-show-disclaimer abschaltbar)
       if (state.cfg.showDisclaimer) {
@@ -1249,8 +1300,8 @@
 
       var descShort = el('p', { class: 'al-entry-desc al-desc--short' });
       var descFull = el('p', { class: 'al-entry-desc al-desc--full' });
-      renderInline(entry.short, descShort, baseHref());
-      renderInline(entry.description, descFull, baseHref());
+      renderInline(entry.short, descShort, baseHref(), decorateLanguageLink);
+      renderInline(entry.description, descFull, baseHref(), decorateLanguageLink);
       li.append(descShort, descFull);
 
       if (entry.markers.length) {
@@ -1277,7 +1328,7 @@
         li.append(sub);
       }
       if (entry.warning) li.append(el('p', { class: 'al-callout al-callout--warn', text: '⚠️ ' + plainDescription(entry.warning) }));
-      if (entry.note) li.append(el('p', { class: 'al-entry-note' }, renderInline('ℹ️ ' + entry.note, el('span'), baseHref())));
+      if (entry.note) li.append(el('p', { class: 'al-entry-note' }, renderInline('ℹ️ ' + entry.note, el('span'), baseHref(), decorateLanguageLink)));
 
       li.dataset.markers = entry.markers.join('|');
       return li;
@@ -1312,7 +1363,7 @@
         }));
       });
       (node.paragraphs || []).forEach(function (text) {
-        body.append(el('p', { class: 'al-intro' }, renderInline(text, el('span'), baseHref())));
+        body.append(el('p', { class: 'al-intro' }, renderInline(text, el('span'), baseHref(), decorateLanguageLink)));
       });
       node.children.forEach(function (child) { body.append(buildCategory(child, false, node.title)); });
 
@@ -1427,7 +1478,7 @@
         ui.footer.append(el('p', { text: t('updated') + ': ' + d.toLocaleDateString(dateLocale) }));
       }
       if (state.cfg.footer) {
-        ui.footer.append(el('p', {}, renderInline(state.cfg.footer, el('span'), baseHref())));
+        ui.footer.append(el('p', {}, renderInline(state.cfg.footer, el('span'), baseHref(), decorateLanguageLink)));
       }
       if (state.refreshError) {
         ui.footer.append(el('p', { class: 'al-notice' }, [
