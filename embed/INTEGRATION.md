@@ -54,7 +54,7 @@ The default design is clean and inspired by `mecfs-paivs-hilfe.de/links`. Colors
 
 ```html
 <style>
-  #awesome-list {
+  #awesome-list[data-al-theme="light"] {
     --al-link: #216b54;
     --al-link-hover: #174e3d;
     --al-accent: #216b54;
@@ -67,7 +67,7 @@ The default design is clean and inspired by `mecfs-paivs-hilfe.de/links`. Colors
 </style>
 ```
 
-The configurator generates this `<style>` block for you. `embed.css` also contains two example presets (`data-al-preset="warm"` and `"vereinsblau"`); the full variable list is in [`README.md`](README.md).
+These colors are scoped to light mode so `data-theme="dark"` / `"auto"` keeps the built-in dark tokens (where `--al-bg` automatically uses the dark surface). The configurator generates this `<style>` block for you. `embed.css` also contains two example presets (`data-al-preset="warm"` and `"vereinsblau"`); the full variable list is in [`README.md`](README.md).
 
 ## Good to know
 

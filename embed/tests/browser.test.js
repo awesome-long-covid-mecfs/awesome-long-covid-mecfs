@@ -173,6 +173,20 @@ async function main() {
       assert.equal(th.warn, 'rgb(33, 26, 12)', 'Dark-Warnbox fehlt bei ' + theme);
       assert.notEqual(th.accentSoft, 'undefined');
     }
+    // Standardbeispiel mit data-theme=dark/auto auf heller Hostseite (Review: lesbarer Hintergrund)
+    for (const theme of ['dark', 'auto']) {
+      await navigate('/examples/minimal.html');
+      await evalJS(`document.querySelector('.al-root').setAttribute('data-al-theme','${theme}');`);
+      const ex = await evalJS(`(()=>{
+        const r=document.querySelector('.al-root'), cs=getComputedStyle(r);
+        return {theme:r.dataset.alTheme, bg:cs.getPropertyValue('--al-bg').trim(), rootBg:cs.backgroundColor,
+          link:cs.getPropertyValue('--al-link').trim(), text:cs.getPropertyValue('--al-text').trim()};
+      })()`);
+      assert.equal(ex.bg, '#171e2b', 'Dark-Hintergrund fehlt im Beispiel bei ' + theme);
+      assert.equal(ex.rootBg, 'rgb(23, 30, 43)', 'Root-Hintergrund nicht dunkel bei ' + theme);
+      assert.equal(ex.link, '#6fa8ea', 'Helle Beispiel-Linkfarbe überschreibt Dark bei ' + theme);
+      assert.equal(ex.text, '#e2e6ea');
+    }
     await send('Emulation.setEmulatedMedia', { features: [] });
 
     assert.deepEqual(errors, [], 'Browser-Konsolenfehler: ' + errors.join('; '));

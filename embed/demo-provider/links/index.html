@@ -33,8 +33,9 @@
     main { padding: 1.25rem 0 3rem; }
     .widget-card { background: var(--site-surface); border: 1px solid var(--site-border); border-radius: 14px; padding: .5rem 1.25rem 1.25rem; }
 
-    /* Eigene Design-Variablen für das eingebettete Modul */
-    #links {
+    /* Eigene Design-Variablen für das eingebettete Modul (Hell-Modus) */
+    #links { --al-radius: 12px; --al-font: "Segoe UI", system-ui, sans-serif; }
+    #links[data-al-theme="light"] {
       --al-accent: #216b54;
       --al-accent-soft: #e4efe8;
       --al-link: #216b54;
@@ -44,8 +45,6 @@
       --al-text: #20332b;
       --al-muted: #55685f;
       --al-border: #d5e2da;
-      --al-radius: 12px;
-      --al-font: "Segoe UI", system-ui, sans-serif;
     }
     footer.site-footer { background: var(--site-surface); border-top: 1px solid var(--site-border); padding: 1.5rem 0; color: var(--site-muted); font-size: .88rem; }
     footer.site-footer p { margin: .35rem 0; }

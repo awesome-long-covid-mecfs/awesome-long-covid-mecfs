@@ -8,12 +8,13 @@
   <style>
     body { margin: 0; font-family: system-ui, sans-serif; background: #f9fafb; color: #111827; }
     main { max-width: 1180px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
-    /* Eigene Design-Anpassung (einfach Variablen überschreiben) */
-    #awesome-list {
+    /* Eigene Design-Anpassung: Farben auf den Hell-Modus begrenzen,
+       damit dark/auto die dunklen Standard-Tokens behalten */
+    #awesome-list { --al-radius: 14px; }
+    #awesome-list[data-al-theme="light"] {
       --al-accent: #2b6cb0;
       --al-link: #2b6cb0;
       --al-link-hover: #1d4e82;
-      --al-radius: 14px;
     }
   </style>
 </head>

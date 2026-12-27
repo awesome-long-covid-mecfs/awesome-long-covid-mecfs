@@ -74,11 +74,11 @@ All options are set as `data-*` attributes on the `<script>` tag (or on the targ
 
 The easiest way is the [configurator](index.html): try colors, radius and font with a live preview (including presets “Standard”, “Warm”, “Blue”, “Green”) and copy the generated `<style>` snippet. Custom preview colors are scoped to the chosen theme so `dark` and `auto` keep their dark tokens intact.
 
-`embed.js` injects its base styles at the very beginning of `<head>`, so host-page rules on the container or `.al-root` win at equal specificity. All colors, spacing and fonts use CSS custom properties:
+`embed.js` injects its base styles at the very beginning of `<head>`, so host-page rules on the container or `.al-root` win at equal specificity. In dark mode (`data-theme="dark"` or `auto` with a dark system), `--al-bg` automatically becomes `--al-surface` so text stays readable even on a light host page; scope custom color overrides to the light theme or supply dark values:
 
 ```html
 <style>
-  #awesome-list {
+  #awesome-list[data-al-theme="light"] {
     --al-accent: #2b6cb0;
     --al-link: #2b6cb0;
     --al-link-hover: #1d4e82;
