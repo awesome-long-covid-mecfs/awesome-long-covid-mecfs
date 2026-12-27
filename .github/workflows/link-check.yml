@@ -5,6 +5,8 @@ on:
     paths:
       - '**/*.md'
       - 'embed/**'
+      - '_config.yml'
+      - '.github/workflows/link-check.yml'
   schedule:
     # Einmal im Monat, am 1. um 06:00 UTC
     - cron: '0 6 1 * *'
@@ -39,3 +41,4 @@ jobs:
           node --check embed/embed.js
           node embed/tests/parser.test.js
           node embed/tests/parity.test.js
+          node embed/tests/configurator.test.js
