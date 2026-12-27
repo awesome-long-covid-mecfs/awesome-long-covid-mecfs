@@ -337,6 +337,8 @@ async function main() {
     const narrow = await evalJS(`({inner:innerWidth, scroll:document.documentElement.scrollWidth,
       linkW:Math.round(document.querySelector('#preview .al-contact-link')?.getBoundingClientRect().width||0)})`);
     assert.ok(narrow.scroll <= narrow.inner, 'Ueberlauf bei 320 px: ' + JSON.stringify(narrow));
+    const padL = parseFloat(await evalJS(`getComputedStyle(document.getElementById('preview')).paddingLeft`));
+    assert.ok(padL >= 12, 'Preview-Innenabstand auf Mobil zu klein: ' + padL + 'px');
     await send('Emulation.clearDeviceMetricsOverride', {});
 
     // Toggle-Buttons standardmäßig aus (auch im Konfigurator-Preview)
