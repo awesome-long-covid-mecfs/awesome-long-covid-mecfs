@@ -57,6 +57,13 @@ Der Satz beschreibt neutral, **was** die Quelle ist, **von wem** sie stammt und 
 Heilversprechen, Werbung, Affiliate-Links, Inhalte hinter Bezahlschranke ohne freie Zusammenfassung, Verschwörungsquellen, URL-Shortener, doppelte Einträge.
 Details: [AGENTS.md](AGENTS.md), [Links (EN)](links-en.md) und die englische [Anleitung](CONTRIBUTING.md).
 
+## Die Liste auf der eigenen Website einbinden
+
+Du betreibst eine Selbsthilfegruppe, einen Verein oder ein Projekt? Du kannst die aktuelle Liste auf deiner eigenen Seite bereitstellen, ohne eine Kopie zu pflegen. Der [Konfigurator](embed/index.html) lässt dich Überschrift, Einleitung, Kontaktadresse und Farben mit Live-Vorschau anpassen und erzeugt ein fertiges Snippet; die Links werden immer live aus diesem Repo geladen.
+
+- [Kurzanleitung für Website-Betreiber](embed/INTEGRATION.md) · [Dokumentation zur Einbettung](embed/README.md)
+- Wenn du eine eigene Kontaktadresse anzeigst, bitte eine E-Mail-Weiterleitung an `pe44ngedskekdmdq@parse.scitor.io` einrichten, damit Vorschläge weiterhin bei der Pflege ankommen.
+
 ## Verhalten
 
 Bitte respektvoll bleiben – der [Code of Conduct](CODE_OF_CONDUCT.md) gilt für Issues, Pull Requests und alle Diskussionen.

@@ -56,6 +56,13 @@ The sentence neutrally describes **what** the source is, **who** provides it, an
 Miracle cures, advertising, affiliate links, paywall-only content, conspiracy sources, URL shorteners, duplicate entries.
 Details: [AGENTS.md](AGENTS.md), [Links (DE)](links-de.md) and the German guide [CONTRIBUTING-de.md](CONTRIBUTING-de.md).
 
+## Embedding the list on your website
+
+Run a patient group, association or project site? You can publish the current list on your own website without maintaining a copy. The [configurator](embed/index.html) lets you set your own heading, intro, contact address and colors with a live preview and generates a ready-to-paste snippet; the links are always loaded from this repository.
+
+- [Quick guide for website owners](embed/INTEGRATION.md) · [Embed documentation](embed/README.md)
+- If you display your own contact address, please set up email forwarding to `pe44ngedskekdmdq@parse.scitor.io` so suggestions still reach the maintainers.
+
 ## Conduct
 
 Be respectful – the [Code of Conduct](CODE_OF_CONDUCT.md) applies to issues, pull requests and all discussions.
