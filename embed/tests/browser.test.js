@@ -1,0 +1,113 @@
+'use strict';
+
+/**
+ * Optionaler Browser-Integrationstest über Chrome DevTools Protocol.
+ * Voraussetzung: lokaler HTTP-Server im Projektordner und Chrome mit --remote-debugging-port.
+ *
+ *   python3 -m http.server 8765 &
+ *   google-chrome --headless=new --no-sandbox --disable-gpu --remote-debugging-port=9222 about:blank &
+ *   BASE_URL=http://127.0.0.1:8765 CHROME_PORT=9222 node tests/browser.test.js
+ */
+const assert = require('node:assert/strict');
+
+const BASE = process.env.BASE_URL || 'http://127.0.0.1:8765';
+const PORT = process.env.CHROME_PORT || '9222';
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+async function main() {
+  let list;
+  try {
+    list = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json();
+  } catch (e) {
+    console.log('Browser-Test übersprungen (kein Chrome unter Port ' + PORT + ' erreichbar).');
+    return;
+  }
+  const page = list.find(t => t.type === 'page');
+  if (!page) throw new Error('Kein Page-Target gefunden');
+
+  const ws = new WebSocket(page.webSocketDebuggerUrl);
+  await new Promise((res, rej) => { ws.addEventListener('open', res); ws.addEventListener('error', rej); });
+  let id = 0;
+  const pending = {};
+  const errors = [];
+  ws.addEventListener('message', e => {
+    const m = JSON.parse(e.data);
+    if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.text);
+    if (m.id && pending[m.id]) { pending[m.id](m); delete pending[m.id]; }
+  });
+  const send = (method, params = {}) => new Promise(res => {
+    const n = ++id; pending[n] = res; ws.send(JSON.stringify({ id: n, method, params }));
+  });
+  const evalJS = async expression => {
+    const r = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+    if (r.result && r.result.exceptionDetails) {
+      throw new Error(r.result.exceptionDetails.exception?.description || r.result.exceptionDetails.text);
+    }
+    return r.result?.result?.value;
+  };
+  const navigate = async path => {
+    await send('Page.enable');
+    await send('Page.navigate', { url: BASE + path });
+    await wait(2500);
+  };
+
+  try {
+    await navigate('/demo-provider/links/index.html');
+    const initial = await evalJS(`({
+      entries: document.querySelectorAll('#links li.al-entry').length,
+      lang: document.querySelector('#links').getAttribute('lang'),
+      legalLinks: document.querySelectorAll('#links .al-footer a[href*="impressum"], #links .al-footer a[href*="datenschutz"]').length,
+      styleHiddenRule: [...document.styleSheets].some(s => { try { return [...s.cssRules].some(r => r.cssText.includes('[hidden]') && r.cssText.includes('display: none')); } catch(e) { return false; } })
+    })`);
+    assert.equal(initial.entries, 191);
+    assert.equal(initial.lang, 'de');
+    assert.equal(initial.legalLinks, 0);
+    assert.ok(initial.styleHiddenRule, '[hidden]-Regel fehlt');
+
+    // Suche
+    await evalJS(`(()=>{const i=document.querySelector('#links .al-search');i.value='Pacing';i.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+    await wait(300);
+    const found = await evalJS(`document.querySelectorAll('#links li.al-entry:not([hidden])').length`);
+    assert.ok(found > 0 && found < 191, 'Suche filtert nicht: ' + found);
+
+    // Marker-Filter
+    await evalJS(`(()=>{const i=document.querySelector('#links .al-search');i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));const s=document.querySelector('#links .al-select');s.value='Study';s.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+    await wait(300);
+    assert.equal(await evalJS(`document.querySelectorAll('#links li.al-entry:not([hidden])').length`), 4);
+
+    // Sprachumschalter
+    await evalJS(`(()=>{[...document.querySelectorAll('#links .al-langbar button')].find(b=>b.textContent.includes('English')).click();})()`);
+    await wait(2500);
+    assert.equal(await evalJS(`document.querySelectorAll('#links li.al-entry').length`), 98);
+    assert.equal(await evalJS(`document.querySelector('#links').getAttribute('lang')`), 'en');
+
+    // Stale-while-revalidate: abgelaufenen DE-Cache setzen, neu laden, Hintergrund-Update prüfen
+    await evalJS(`(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('awesome-list:')&&k.includes(':de:'));const d=JSON.parse(localStorage.getItem(k));d.fetchedAt=1;localStorage.setItem(k,JSON.stringify(d));})()`);
+    await navigate('/demo-provider/links/index.html');
+    await wait(2500);
+    const refreshed = await evalJS(`(()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('awesome-list:')&&k.includes(':de:'));return JSON.parse(localStorage.getItem(k)).fetchedAt;})()`);
+    assert.ok(refreshed > 1000000000000, 'SWR hat den Cache nicht aktualisiert');
+
+    // XSS-Schutz bei data-intro
+    await navigate('/index.html');
+    const xss = await evalJS(`(()=>{
+      const span=document.createElement('span');
+      AwesomeList.renderInline('<img src=x onerror=alert(1)> **fett** [klick](javascript:alert(1))', span, 'https://example.org/');
+      const nested=document.createElement('span');
+      AwesomeList.renderInline('**[SIBO (EN)](links-en.md#sibo)**', nested, 'https://github.com/awesome-long-covid-mecfs/awesome-long-covid-mecfs/blob/main/');
+      return {imgs:span.querySelectorAll('img').length, links:span.querySelectorAll('a').length, text:span.textContent,
+        nestedHref:nested.querySelector('strong a')?.getAttribute('href')};
+    })()`);
+    assert.equal(xss.imgs, 0);
+    assert.equal(xss.links, 0);
+    assert.ok(xss.text.includes('<img src=x onerror=alert(1)>'));
+    assert.equal(xss.nestedHref, 'https://github.com/awesome-long-covid-mecfs/awesome-long-covid-mecfs/blob/main/links-en.md#sibo');
+
+    assert.deepEqual(errors, [], 'Browser-Konsolenfehler: ' + errors.join('; '));
+    console.log('Alle Browser-Integrationstests bestanden.');
+  } finally {
+    ws.close();
+  }
+}
+
+main().catch(e => { console.error(e); process.exit(1); });

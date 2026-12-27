@@ -1,0 +1,107 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const AL = require('../embed.js');
+
+const dir = path.join(__dirname, 'fixtures');
+const markerData = AL.parseMarkers(fs.readFileSync(path.join(dir, 'MARKERS.md'), 'utf8'));
+const parsed = AL.parseMarkdown(fs.readFileSync(path.join(dir, 'links-de.md'), 'utf8'), markerData);
+
+// MARKERS.md
+assert.equal(markerData.order.length, 4);
+assert.equal(markerData.byKey.Study.icon, '📄');
+assert.equal(markerData.byKey.Study.de, 'Studie');
+assert.equal(markerData.byKey.Authority.meaningEn, 'Official body');
+
+// Kategorien & Zählung
+assert.equal(parsed.title, 'Awesome Long COVID & ME/CFS Resources – Deutsch');
+assert.equal(parsed.categories.length, 2);
+assert.equal(parsed.categories[0].title, 'Erste Schritte');
+assert.equal(parsed.categories[0].count, 2);
+assert.equal(parsed.categories[1].title, 'Diagnostik');
+assert.equal(parsed.categories[1].count, 2);
+assert.equal(parsed.categories[1].children.length, 2);
+assert.equal(parsed.categories[1].children[0].callouts.length, 1);
+assert.equal(parsed.categories[1].children[1].paragraphs.length, 1);
+assert.equal(parsed.categories[1].children[0].callouts[0].type, 'info');
+assert.ok(parsed.categories[0].id.startsWith('kat-'));
+assert.notEqual(parsed.categories[0].id, parsed.categories[1].id);
+
+// Einträge
+assert.equal(parsed.totalEntries, 4);
+const e0 = parsed.entries[0];
+assert.equal(e0.title, 'Long-COVID-Informationsflyer');
+assert.equal(e0.url, 'https://www.bmg-longcovid.de/service/downloads/informationsflyer');
+assert.deepEqual(e0.markers, ['Authority']);
+assert.equal(e0.warning, '');
+
+const e1 = parsed.entries[1];
+assert.deepEqual(e1.markers, ['Collection', 'Outdated']);
+assert.equal(e1.description, 'Erster Satz mit [Verweis](https://example.org/b) und Details. Zweiter Satz.');
+assert.match(e1.warning, /veraltet/);
+assert.equal(e1.short, 'Erster Satz mit Verweis und Details.');
+
+assert.deepEqual(parsed.entries[3].sublinks, [{ title: 'Deutsche Übersetzung (PDF)', url: 'https://example.org/funcap.pdf' }]);
+
+assert.equal(parsed.entries[2].markers.length, 1);
+assert.equal(parsed.entries[2].markers[0], 'Study');
+
+// Hilfsfunktionen
+assert.equal(AL.slugify('Recht & Anträge'), 'recht-und-antrage');
+assert.equal(AL.slugify('hEDS / Hypermobilität'), 'heds-hypermobilitat');
+assert.equal(AL.makeShort('Kurzer Satz mit [Link](https://example.org/very/long/url.de). Danach mehr.', 150), 'Kurzer Satz mit Link. Danach mehr.');
+
+// Fallback-Marker ohne MARKERS.md
+const fallback = AL.parseMarkers('');
+assert.ok(fallback.order.length >= 19);
+assert.equal(fallback.byKey.Guideline.de, 'Leitlinie');
+
+// Leere/fehlerhafte Eingaben
+const empty = AL.parseMarkdown('', markerData);
+assert.equal(empty.totalEntries, 0);
+assert.deepEqual(empty.categories, []);
+
+// Mehrsprach-Konfiguration
+const langs = AL.parseLanguages('de:🇩🇪 Deutsch|en:🇬🇧 English|fr:🇫🇷 Français|de:Duplikat|??:Ungültig');
+assert.deepEqual(langs.map(l => l.code), ['de', 'en', 'fr']);
+assert.equal(langs[2].label, '🇫🇷 Français');
+assert.equal(AL.parseLanguages('').length, 2);
+
+// URL-Sicherheit & relative Markdown-Links
+const base = 'https://github.com/awesome-long-covid-mecfs/awesome-long-covid-mecfs/blob/main/';
+assert.equal(AL.safeUrl('https://example.org/a', base), 'https://example.org/a');
+assert.equal(AL.safeUrl('mailto:info@example.org', base), 'mailto:info@example.org');
+assert.equal(AL.safeUrl('javascript:alert(1)', base), null);
+assert.equal(AL.safeUrl('data:text/html,x', base), null);
+assert.equal(AL.safeUrl('links-en.md#diagnosis', base), base + 'links-en.md#diagnosis');
+assert.equal(AL.safeUrl('CONTRIBUTING-de.md', base), base + 'CONTRIBUTING-de.md');
+assert.equal(AL.safeUrl('/impressum', 'http://127.0.0.1:8000/demo-provider/links/index.html'), 'http://127.0.0.1:8000/impressum');
+assert.equal(AL.safeUrl('../index.html#kontakt', 'http://127.0.0.1:8000/demo-provider/links/index.html'), 'http://127.0.0.1:8000/demo-provider/index.html#kontakt');
+assert.equal(AL.safeUrl('//evil.com/path', 'https://example.org/'), null);
+
+// Konfiguration: Startsprache, Sprachliste, Datei-Overrides
+const cfg = AL.normalizeConfig({ lang: 'fr', languages: 'de:DE|en:EN|fr:FR', files: { fr: 'links-fr.md' } });
+assert.equal(cfg.lang, 'fr');
+assert.equal(cfg.languageList.length, 3);
+assert.equal(cfg.files.fr, 'links-fr.md');
+const cfgFallback = AL.normalizeConfig({ lang: 'xx', languages: 'en:EN|de:DE' });
+assert.equal(cfgFallback.lang, 'en');
+const cfgBad = AL.normalizeConfig({ lang: 'xx', languages: 'invalid' });
+assert.equal(cfgBad.lang, 'de');
+assert.equal(cfgBad.languageList.length, 2);
+
+// URL mit Klammern im Titel-Link
+const paren = AL.parseMarkdown('## Test\n\n- **[Beispiel (2025)](https://en.wikipedia.org/wiki/Foo_(bar))** — Beschreibung. 📄 [Study]\n', markerData);
+assert.equal(paren.totalEntries, 1);
+assert.equal(paren.entries[0].url, 'https://en.wikipedia.org/wiki/Foo_(bar)');
+
+// Format-Diagnose (data-strict)
+assert.equal(parsed.issues.length, 0);
+const bad = AL.parseMarkdown('## Test\n\n##### Zu tief\n\n- **[Kaputter Eintrag](https://example.org)** ohne Trennzeichen\n', markerData);
+assert.equal(bad.issues.length, 2);
+assert.equal(bad.issues[0].reason, 'Heading deeper than ####');
+assert.equal(bad.issues[1].reason, 'Entry format not recognized');
+
+console.log('Alle Parser-Tests bestanden (' + parsed.totalEntries + ' Einträge, ' + markerData.order.length + ' Marker).');

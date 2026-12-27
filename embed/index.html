@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Konfigurator – Awesome Long COVID &amp; ME/CFS Web-Erweiterung</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <style>
+    :root { color-scheme: light; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: #f6f8fa; color: #1f2328; line-height: 1.5; }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+    header.page { background: #fff; border: 1px solid #d1d9e0; border-radius: 12px; padding: 1.2rem 1.4rem; margin-bottom: 1rem; }
+    header.page h1 { margin: 0 0 .35rem; font-size: 1.5rem; }
+    header.page p { margin: .3rem 0; color: #59636e; }
+    .steps { font-size: .9rem; color: #1f2328; margin-top: .6rem; }
+    .steps a { color: #2563eb; }
+    .grid { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 1rem; align-items: start; }
+    .grid > * { min-width: 0; }
+    @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+    .panel { background: #fff; border: 1px solid #d1d9e0; border-radius: 12px; padding: 1rem 1.1rem; margin-bottom: 1rem; }
+    .panel h2 { margin: 0 0 .7rem; font-size: 1.08rem; }
+    .panel h3 { margin: 1rem 0 .4rem; font-size: .9rem; color: #59636e; text-transform: uppercase; letter-spacing: .04em; }
+    label.field { display: block; margin: .55rem 0; font-size: .9rem; }
+    label.field span { display: block; font-weight: 600; margin-bottom: .2rem; }
+    input[type="text"], input[type="email"], textarea, select {
+      width: 100%; box-sizing: border-box; padding: .4rem .55rem; border: 1px solid #d1d9e0;
+      border-radius: 8px; font: inherit; font-size: .9rem; background: #fff; color: #1f2328;
+    }
+    textarea { min-height: 68px; resize: vertical; }
+    .color-grid { display: grid; grid-template-columns: 1fr 44px; gap: .4rem; align-items: center; }
+    input[type="color"] { width: 44px; height: 32px; padding: 2px; border: 1px solid #d1d9e0; border-radius: 8px; background: #fff; cursor: pointer; }
+    .presets { display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0 .7rem; }
+    .checks label { display: flex; align-items: center; gap: .45rem; margin: .35rem 0; font-size: .9rem; }
+    .btns { display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0; align-items: center; }
+    button { padding: .45rem .8rem; border: 1px solid #d1d9e0; border-radius: 8px; background: #fff; font: inherit; cursor: pointer; color: #1f2328; }
+    button:hover { background: #f6f8fa; }
+    button.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+    button.primary:hover { background: #1d4ed8; }
+    pre { background: #f6f8fa; color: #1f2328; border: 1px solid #d1d9e0; border-radius: 8px; padding: .8rem; overflow: auto; font-size: .8rem; line-height: 1.45; margin: .5rem 0; }
+    code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .hint { font-size: .83rem; color: #59636e; }
+    details.adv { margin-top: .8rem; border-top: 1px solid #d1d9e0; padding-top: .6rem; }
+    details.adv summary { cursor: pointer; font-weight: 600; font-size: .9rem; }
+    #preview { background: #fff; border: 1px solid #d1d9e0; border-radius: 12px; padding: .5rem 1rem 1rem; }
+    #preview .al-root { padding-left: 0; padding-right: 0; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="page">
+    <h1>Awesome Long COVID &amp; ME/CFS – Konfigurator</h1>
+    <p>Texte, Farben und Funktionen einstellen, Snippet kopieren und auf der eigenen Website einfügen. Die Links werden laufend aus dem GitHub-Projekt geladen.</p>
+    <p class="steps"><strong>So geht's:</strong> 1. Unten anpassen → 2. Snippet kopieren → 3. Auf der eigenen Seite einfügen. Das Snippet verweist auf die zentrale GitHub-URL, damit Updates automatisch ankommen.
+      &nbsp;·&nbsp; <a href="INTEGRATION.md">Kurzanleitung für Betreiber</a> · <a href="README.md">Dokumentation</a>
+      · <a href="examples/minimal.html">Minimalbeispiel</a> · <a href="demo-provider/">Demo-Fremdseite</a></p>
+  </header>
+
+  <div class="grid">
+    <div>
+      <div class="panel">
+        <h2>Konfiguration</h2>
+        <label class="field"><span>Sprache (Startliste)</span>
+          <select id="cfg-lang"><option value="de">Deutsch (links-de.md)</option><option value="en">English (links-en.md)</option></select>
+        </label>
+        <label class="field"><span>Eigene Überschrift (leer = Original-H1)</span>
+          <input type="text" id="cfg-title" value="Hilfreiche Links">
+        </label>
+        <label class="field"><span>Eigene Einleitung (Simple Markdown)</span>
+          <textarea id="cfg-intro">Unsere Link-Sammlung zu ME/CFS, Long COVID und Begleiterkrankungen – aktuell aus dem geprüften GitHub-Projekt eingebunden.</textarea>
+        </label>
+        <label class="field"><span>Kontakt-E-Mail ([at] optional)</span>
+          <input type="text" id="cfg-email" value="pe44ngedskekdmdq[at]parse.scitor.io">
+        </label>
+        <label class="field"><span>Zusätzlicher Footer-Text</span>
+          <input type="text" id="cfg-footer" value="Ein Angebot Ihres Vereins e.V.">
+        </label>
+        <label class="field"><span>Theme</span>
+          <select id="cfg-theme"><option value="light">Hell (Standard)</option><option value="dark">Dunkel</option><option value="auto">Automatisch (System)</option></select>
+        </label>
+        <label class="field"><span>Überschriften-Ebene des Widget-Titels</span>
+          <select id="cfg-headingLevel"><option value="1">H1 (alleinstehend)</option><option value="2">H2 (unter eigener H1)</option><option value="3">H3</option></select>
+        </label>
+
+        <h3>Funktionen</h3>
+        <div class="checks">
+          <label><input type="checkbox" id="cfg-search" checked> Suche</label>
+          <label><input type="checkbox" id="cfg-filter" checked> Filter nach Quellenart</label>
+          <label><input type="checkbox" id="cfg-toc"> Themenverzeichnis (optional)</label>
+          <label><input type="checkbox" id="cfg-langSwitch" checked> Sprachauswahl</label>
+          <label><input type="checkbox" id="cfg-expandControls" checked> Alle auf-/zuklappen</label>
+          <label><input type="checkbox" id="cfg-hideTitle"> Widget-Überschrift ausblenden</label>
+          <label><input type="checkbox" id="cfg-showDisclaimer" checked> ⚠️-Hinweis anzeigen</label>
+        </div>
+        <label class="field"><span>Textlänge</span>
+          <select id="cfg-detailMode">
+            <option value="full">Immer ausführlich (Standard)</option>
+            <option value="auto">Automatisch (Kurz bei Suche/schmal)</option>
+            <option value="short">Immer kurz (erster Satz)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="panel">
+        <h2>Design / Farben</h2>
+        <div class="presets">
+          <button type="button" data-preset="standard">Standard</button>
+          <button type="button" data-preset="warm">Warm</button>
+          <button type="button" data-preset="vereinsblau">Vereinsblau</button>
+          <button type="button" data-preset="gruen">Grün</button>
+        </div>
+        <label class="field"><span>Link- &amp; Akzentfarbe</span><div class="color-grid">
+          <input type="text" id="color-link" value="#2563eb"> <input type="color" data-for="color-link" value="#2563eb">
+        </div></label>
+        <label class="field"><span>Kartenfläche</span><div class="color-grid">
+          <input type="text" id="color-surface" value="#ffffff"> <input type="color" data-for="color-surface" value="#ffffff">
+        </div></label>
+        <label class="field"><span>Hintergrund Flächen</span><div class="color-grid">
+          <input type="text" id="color-surface-alt" value="#f9fafb"> <input type="color" data-for="color-surface-alt" value="#f9fafb">
+        </div></label>
+        <label class="field"><span>Textfarbe</span><div class="color-grid">
+          <input type="text" id="color-text" value="#111827"> <input type="color" data-for="color-text" value="#111827">
+        </div></label>
+        <label class="field"><span>Nebentext / Beschreibungen</span><div class="color-grid">
+          <input type="text" id="color-muted" value="#6b7280"> <input type="color" data-for="color-muted" value="#6b7280">
+        </div></label>
+        <label class="field"><span>Rahmen</span><div class="color-grid">
+          <input type="text" id="color-border" value="#e5e7eb"> <input type="color" data-for="color-border" value="#e5e7eb">
+        </div></label>
+        <label class="field"><span>Eckenradius (z. B. 12px)</span>
+          <input type="text" id="color-radius" value="12px">
+        </label>
+        <label class="field"><span>Schriftfamilie (optional)</span>
+          <input type="text" id="color-font" placeholder="Standard: Inter / Systemschrift">
+        </label>
+        <p class="hint">Alle Werte sind optional; im Snippet erscheinen nur abweichende Farben als CSS-Variablen.</p>
+      </div>
+
+      <div class="panel">
+        <details class="adv">
+          <summary>Erweitert: Quelle &amp; Cache</summary>
+          <label class="field"><span>URL von embed.js (automatisch erkannt)</span>
+            <input type="text" id="cfg-embedUrl">
+          </label>
+          <label class="field"><span>Repo (owner/repo)</span>
+            <input type="text" id="cfg-repo" value="awesome-long-covid-mecfs/awesome-long-covid-mecfs">
+          </label>
+          <label class="field"><span>Branch</span>
+            <input type="text" id="cfg-branch" value="main">
+          </label>
+          <label class="field"><span>Verfügbare Sprachen (Code:Label|…)</span>
+            <input type="text" id="cfg-languages" value="de:🇩🇪 Deutsch|en:🇬🇧 English">
+          </label>
+          <label class="field"><span>Basis-URL-Override (optional, z. B. jsDelivr)</span>
+            <input type="text" id="cfg-source" placeholder="https://cdn.jsdelivr.net/gh/…@main">
+          </label>
+          <label class="field"><span>Cache-TTL (Sekunden, 0 = immer aktuell)</span>
+            <input type="text" id="cfg-cacheTtl" value="300">
+          </label>
+          <label class="field"><span>Format-Diagnose (data-strict)</span>
+            <select id="cfg-strict"><option value="false">Aus</option><option value="true">An (Warnungen in Konsole)</option></select>
+          </label>
+        </details>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <h2>Fertiges Einbindungs-Snippet</h2>
+        <p class="hint">Einfach kopieren und in die eigene Seite einfügen. Die URL von <code>embed.js</code> ist die dauerhafte GitHub-URL (im Feld „Erweitert“ anpassbar).</p>
+        <pre><code id="snippet"></code></pre>
+        <div class="btns"><button type="button" class="primary" id="btn-copy">Snippet kopieren</button><span class="hint" id="copy-status"></span></div>
+      </div>
+      <div id="preview"></div>
+    </div>
+  </div>
+</div>
+
+<script src="embed.js" data-al-manual defer></script>
+<script>
+(function () {
+  var keys = ['lang','title','intro','email','footer','theme','headingLevel','detailMode','repo','branch','languages','source','cacheTtl','strict'];
+  var checks = ['search','filter','toc','langSwitch','expandControls','hideTitle','showDisclaimer'];
+  var colorKeys = ['link','surface','surface-alt','text','muted','border','radius','font'];
+  var DEFAULTS = {
+    link:'#2563eb','surface':'#ffffff','surface-alt':'#f9fafb','text':'#111827','muted':'#6b7280','border':'#e5e7eb','radius':'12px','font':''
+  };
+  var PRESETS = {
+    standard: { theme:'light', link:'#2563eb', surface:'#ffffff', 'surface-alt':'#f9fafb', text:'#111827', muted:'#6b7280', border:'#e5e7eb', radius:'12px', font:'' },
+    warm: { theme:'light', link:'#8a4b20', surface:'#fffdf8', 'surface-alt':'#f7f3eb', text:'#2d2a26', muted:'#665f56', border:'#e3dacb', radius:'14px', font:'' },
+    vereinsblau: { theme:'light', link:'#175b9c', surface:'#ffffff', 'surface-alt':'#eef4fb', text:'#1f2937', muted:'#4b5563', border:'#cbd9e8', radius:'8px', font:'' },
+    gruen: { theme:'light', link:'#216b54', surface:'#ffffff', 'surface-alt':'#f4f7f4', text:'#20332b', muted:'#55685f', border:'#d5e2da', radius:'12px', font:'' }
+  };
+  // Öffentliche Dauer-URL des Moduls (nach Übernahme in das GitHub-Repo unter /embed/).
+  // Lokal geöffnet -> diese Standard-URL ins Snippet; öffentlich gehostet -> eigene URL automatisch erkennen.
+  var DEFAULT_EMBED_URL = 'https://awesome-long-covid-mecfs.github.io/awesome-long-covid-mecfs/embed/embed.js';
+  var isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
+  var detected = (document.querySelector('script[src*="embed.js"]') || {}).src || new URL('embed.js', location.href).href;
+  var embedUrl = isLocal ? DEFAULT_EMBED_URL : detected;
+  document.getElementById('cfg-embedUrl').value = embedUrl;
+
+  // Farbtextfeld <-> Color-Picker synchronisieren
+  document.querySelectorAll('input[type="color"][data-for]').forEach(function (picker) {
+    picker.addEventListener('input', function () {
+      document.getElementById(picker.dataset.for).value = picker.value;
+      apply(false);
+    });
+  });
+  document.querySelectorAll('.presets button[data-preset]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var p = PRESETS[btn.dataset.preset];
+      if (!p) return;
+      document.getElementById('cfg-theme').value = p.theme;
+      colorKeys.forEach(function (k) {
+        var id = 'color-' + k;
+        document.getElementById(id).value = p[k] || '';
+        var picker = document.querySelector('input[type="color"][data-for="' + id + '"]');
+        if (picker && /^#[0-9a-f]{6}$/i.test(p[k] || '')) picker.value = p[k];
+      });
+      apply(false);
+    });
+  });
+
+  function val(id) { return document.getElementById(id).value.trim(); }
+  function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+  function attrName(k) { return 'data-' + k.replace(/[A-Z]/g, function(c){ return '-' + c.toLowerCase(); }); }
+  function readConfig() {
+    var cfg = {};
+    keys.forEach(function (k) { cfg[k] = val('cfg-' + k); });
+    checks.forEach(function (k) { cfg[k] = document.getElementById('cfg-' + k).checked; });
+    cfg.cacheTtl = parseInt(cfg.cacheTtl, 10) || 0;
+    cfg.target = '#preview';
+    return cfg;
+  }
+  function readColors() {
+    var out = {};
+    colorKeys.forEach(function (k) {
+      var v = val('color-' + k);
+      if (v && v !== DEFAULTS[k]) out[k] = v;
+    });
+    return out;
+  }
+  function cssVars(colors) {
+    var map = { link:'--al-link', surface:'--al-surface', 'surface-alt':'--al-surface-alt', text:'--al-text', muted:'--al-muted', border:'--al-border', radius:'--al-radius', font:'--al-font' };
+    var lines = [];
+    colorKeys.forEach(function (k) { if (colors[k]) lines.push('      ' + map[k] + ': ' + colors[k] + ';'); });
+    return lines;
+  }
+  function buildSnippet(cfg, colors, url) {
+    var lines = [];
+    var css = cssVars(colors);
+    if (css.length) {
+      lines.push('<style>');
+      lines.push('  #awesome-list {');
+      lines.push.apply(lines, css);
+      lines.push('  }');
+      lines.push('</' + 'style>');
+    }
+    lines.push('<div id="awesome-list"></div>');
+    lines.push('<script src="' + esc(url) + '"');
+    Object.keys(cfg).forEach(function (k) {
+      if (k === 'target') { lines.push('        data-target="#awesome-list"'); return; }
+      if (k === 'source' && !cfg.source) return;
+      var v = cfg[k];
+      if (v === '' || v === null || v === undefined) return;
+      lines.push('        ' + attrName(k) + '="' + esc(v) + '"');
+    });
+    lines.push('        defer></' + 'script>');
+    return lines.join('\n');
+  }
+  function apply(force) {
+    var cfg = readConfig();
+    var colors = readColors();
+    var url = val('cfg-embedUrl') || embedUrl;
+    document.getElementById('snippet').textContent = buildSnippet(cfg, colors, url);
+
+    var host = document.getElementById('preview');
+    var vars = {
+      link:'--al-link','surface':'--al-surface','surface-alt':'--al-surface-alt',
+      text:'--al-text','muted':'--al-muted','border':'--al-border','radius':'--al-radius','font':'--al-font'
+    };
+    colorKeys.forEach(function (k) {
+      host.style.setProperty(vars[k], val('color-' + k) || (DEFAULTS[k] === '' ? '' : DEFAULTS[k]));
+    });
+    if (host._awesomeList) host._awesomeList.destroy();
+    host.textContent = '';
+    var fake = document.createElement('script');
+    Object.keys(cfg).forEach(function (k) { fake.setAttribute(attrName(k), String(cfg[k])); });
+    var parsed = AwesomeList.create(host, AwesomeList.normalizeConfig(readConfigFromAttrs(fake)));
+    if (force) parsed.reload();
+  }
+  function readConfigFromAttrs(node) {
+    var cfg = {};
+    Object.keys(AwesomeList.DEFAULTS).forEach(function (k) { cfg[k] = AwesomeList.DEFAULTS[k]; });
+    for (var i = 0; i < node.attributes.length; i++) {
+      var a = node.attributes[i];
+      if (!a.name.startsWith('data-')) continue;
+      var key = a.name.slice(5).replace(/-([a-z])/g, function (_, c) { return c.toUpperCase(); });
+      if (key in cfg) cfg[key] = a.value;
+    }
+    cfg.cacheTtl = parseInt(cfg.cacheTtl, 10) || 0;
+    ['search','filter','toc','langSwitch','expandControls','hideTitle','showDisclaimer','strict'].forEach(function (k) { cfg[k] = cfg[k] !== false && cfg[k] !== 'false'; });
+    return AwesomeList.normalizeConfig(cfg);
+  }
+  document.getElementById('btn-copy').addEventListener('click', function () {
+    navigator.clipboard.writeText(document.getElementById('snippet').textContent).then(function () {
+      document.getElementById('copy-status').textContent = 'Kopiert ✓';
+      setTimeout(function () { document.getElementById('copy-status').textContent = ''; }, 2000);
+    }).catch(function () {
+      document.getElementById('copy-status').textContent = 'Kopieren nicht möglich – bitte markieren';
+    });
+  });
+  // Änderungen an Feldern sofort übernehmen
+  document.querySelectorAll('input, select, textarea').forEach(function (field) {
+    if (field.type === 'color' || field.id === 'cfg-embedUrl') return;
+    field.addEventListener('change', function () { apply(false); });
+  });
+  function start() {
+    if (!window.AwesomeList) { setTimeout(start, 50); return; }
+    apply(false);
+  }
+  start();
+})();
+</script>
+</body>
+</html>

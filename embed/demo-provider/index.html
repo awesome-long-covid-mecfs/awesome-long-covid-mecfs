@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ME/CFS Selbsthilfe Nord e.V. – Demo-Website</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --site-bg: #f4f7f4;
+      --site-surface: #ffffff;
+      --site-text: #20332b;
+      --site-muted: #55685f;
+      --site-brand: #216b54;
+      --site-brand-dark: #174e3d;
+      --site-border: #d5e2da;
+      --site-accent: #e4efe8;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--site-bg); color: var(--site-text); line-height: 1.65; }
+    a { color: var(--site-brand); }
+    a:hover { color: var(--site-brand-dark); }
+    .site-header { background: var(--site-surface); border-bottom: 1px solid var(--site-border); }
+    .site-inner { max-width: 1100px; margin: 0 auto; padding: 0 1.25rem; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 0; }
+    .brand { font-weight: 750; font-size: 1.15rem; color: var(--site-brand-dark); text-decoration: none; display: flex; align-items: center; gap: .55rem; }
+    .brand-mark { width: 34px; height: 34px; border-radius: 50%; background: var(--site-brand); color: #fff; display: grid; place-items: center; font-size: 1rem; }
+    nav.site-nav { display: flex; flex-wrap: wrap; gap: .35rem; }
+    nav.site-nav a { padding: .45rem .8rem; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: .94rem; }
+    nav.site-nav a:hover, nav.site-nav a[aria-current="page"] { background: var(--site-accent); color: var(--site-brand-dark); }
+    .hero { background: linear-gradient(135deg, var(--site-brand), #2f8065); color: #fff; padding: 3rem 0; }
+    .hero h1 { margin: 0 0 .6rem; font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.2; }
+    .hero p { max-width: 65ch; margin: .4rem 0; opacity: .96; }
+    .hero .cta { display: inline-block; margin-top: 1rem; background: #fff; color: var(--site-brand-dark); padding: .6rem 1.1rem; border-radius: 999px; font-weight: 700; text-decoration: none; }
+    main { padding: 2.25rem 0 3.5rem; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; }
+    .card { background: var(--site-surface); border: 1px solid var(--site-border); border-radius: 12px; padding: 1.2rem; }
+    .card h2 { margin: 0 0 .4rem; font-size: 1.1rem; color: var(--site-brand-dark); }
+    .card p { margin: 0; color: var(--site-muted); font-size: .94rem; }
+    .demo-note { background: #fff8c5; border: 1px solid #d4a72c; border-left: 4px solid #d4a72c; border-radius: 8px; padding: .7rem .9rem; margin-bottom: 1.5rem; font-size: .9rem; }
+    footer.site-footer { background: var(--site-surface); border-top: 1px solid var(--site-border); padding: 1.5rem 0; color: var(--site-muted); font-size: .88rem; }
+    footer.site-footer p { margin: .35rem 0; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-inner topbar">
+      <a class="brand" href="index.html"><span class="brand-mark">✦</span> ME/CFS Selbsthilfe Nord e.V.</a>
+      <nav class="site-nav" aria-label="Hauptnavigation">
+        <a href="index.html" aria-current="page">Startseite</a>
+        <a href="index.html#ueber-uns">Über uns</a>
+        <a href="links/index.html">Link-Sammlung</a>
+        <a href="index.html#kontakt">Kontakt</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="site-inner">
+      <h1>Gemeinsam Orientierung finden</h1>
+      <p>Wir sind eine fiktive Demo-Vereinsseite, um zu zeigen, wie die Awesome-Liste auf einer fremden Website eingebunden werden kann.</p>
+      <a class="cta" href="links/index.html">Zur Link-Sammlung →</a>
+    </div>
+  </section>
+
+  <main class="site-inner">
+    <div class="demo-note"><strong>Demo-Hinweis:</strong> Diese Seite dient ausschließlich als technisches Beispiel. Name, Adresse und E-Mail sind Platzhalter (<code>.example</code>).</div>
+    <div class="cards">
+      <div class="card">
+        <h2>Aktuelle Links, kein Pflegeaufwand</h2>
+        <p>Die Link-Sammlung unter <a href="links/index.html">/links</a> lädt die geprüften Einträge direkt aus dem GitHub-Projekt „Awesome Long COVID &amp; ME/CFS Resources“.</p>
+      </div>
+      <div class="card" id="ueber-uns">
+        <h2>Eigenes Design</h2>
+        <p>Farben, Schrift, Texte und Kontaktdaten werden vom Verein angepasst – das Modul fügt sich optisch in diese Seite ein.</p>
+      </div>
+      <div class="card" id="kontakt">
+        <h2>Kontakt</h2>
+        <p>Beispieladresse: <a href="mailto:kontakt@mecfs-nord.example">kontakt[at]mecfs-nord.example</a>. Bitte links für die eigene Seite ersetzen.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="impressum">
+    <div class="site-inner">
+      <p><strong>ME/CFS Selbsthilfe Nord e.V.</strong> · Musterweg 1 · 12345 Musterstadt · Demo ohne Realbezug</p>
+      <p id="datenschutz"><a href="index.html#impressum">Impressum</a> · <a href="index.html#datenschutz">Datenschutz</a> · © 2026 Demo-Verein</p>
+    </div>
+  </footer>
+</body>
+</html>
