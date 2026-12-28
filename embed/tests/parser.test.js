@@ -59,6 +59,18 @@ assert.equal(AL.readConfig(fakeScript, null).defaultOpen, 'first');
 assert.equal(AL.readConfig({ attributes: [{ name: 'data-default-open', value: 'true' }] }, null).defaultOpen, true);
 assert.equal(AL.readConfig({ attributes: [] }, null).defaultOpen, false);
 
+// Mitgelieferte Kurzfassungen: valide JSON, alle URLs existieren in den Listen
+for (const [lang, file] of [['de', 'kurz-de.json'], ['en', 'kurz-en.json']]) {
+  const kurz = JSON.parse(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'));
+  const md = fs.readFileSync(path.join(__dirname, '..', '..', `links-${lang}.md`), 'utf8');
+  const urls = new Set([...md.matchAll(/^- \*\*\[[^\]]*\]\((https?:\/\/[^)]+)\)/gm)].map(m => m[1]));
+  assert.ok(Object.keys(kurz).length > 0, `${file} ist leer`);
+  for (const [url, text] of Object.entries(kurz)) {
+    assert.ok(urls.has(url), `${file}: unbekannte URL ${url}`);
+    assert.ok(typeof text === 'string' && text.trim().length > 0, `${file}: leerer Kurztext für ${url}`);
+  }
+}
+
 // Fallback-Marker ohne MARKERS.md
 const fallback = AL.parseMarkers('');
 assert.ok(fallback.order.length >= 19);
