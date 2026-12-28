@@ -20,7 +20,7 @@ Hinweis: `skill: deny` in review/explore/scout (OpenCode-Konfiguration) – dort
 
 ## Reihenfolge
 
-1. **Nie ab der ersten H2 neu bauen.** Das hat schon `permalink: /` gelöscht: 404 trotz grünem Build.
+1. **Nie ab der ersten H2 neu bauen.** Das hat schon `permalink: /` in `links-en.md` gelöscht: 404 trotz grünem Build. Heute gehört `permalink: /` bewusst zu `index.html` und `permalink: /links-en.html` zu `links-en.md` – keines von beiden darf gelöscht werden.
 
 2. **Check laufen lassen**, aus dem Repo-Root und **vor dem Commit** (Vergleich gegen HEAD – danach ist die Preamble-Prüfung blind):
 

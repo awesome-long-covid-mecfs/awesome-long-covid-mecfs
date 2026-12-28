@@ -183,6 +183,28 @@ if german_text is not None:
         if '"' in line:
             ISSUES.append(f"links-de.md:{number}: gerades Anführungszeichen – Änderung vorschlagen")
 
+# Root-Sprachweiche: / und die direkte Erreichbarkeit beider Listen schuetzen
+index_text = read_rel(ROOT / "index.html")
+if index_text is None:
+    ISSUES.append("index.html: Root-Sprachweiche fehlt – Startseite nicht erreichbar")
+else:
+    index_fm = re.match(r"^---\r?\n([\s\S]*?)\r?\n---", index_text)
+    frontmatter = index_fm.group(1) if index_fm else ""
+    for key, value in [
+        ("permalink", "/"),
+        ("sitemap", "false"),
+        ("search_exclude", "true"),
+        ("nav_exclude", "true"),
+    ]:
+        if not re.search(rf"^{key}:\s*['\"]?{re.escape(value)}['\"]?\s*$", frontmatter, re.M):
+            ISSUES.append(f"index.html: '{key}: {value}' fehlt")
+    for lang in ("de", "en"):
+        if f"/links-{lang}.html" not in index_text:
+            ISSUES.append(f"index.html: Link auf /links-{lang}.html fehlt")
+    head_custom = read_rel(ROOT / "_includes/head_custom.html") or ""
+    if "page.path == 'index.html'" not in head_custom:
+        ISSUES.append("_includes/head_custom.html: Redirect-Bedingung für index.html fehlt")
+
 if ISSUES:
     unique_issues = list(dict.fromkeys(ISSUES))
     print(f"{len(unique_issues)} Befund(e):")
