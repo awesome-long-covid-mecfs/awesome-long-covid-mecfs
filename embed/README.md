@@ -156,6 +156,27 @@ Only entries with `Status` = `von-hand` (manual) are used.
 
 The short texts are loaded together with the resource list and applied to matching entries by URL.
 
+### Ready-made files in this repo
+
+Hand-written short texts in plain language are maintained for both lists and published here:
+
+- `embed/kurz-de.json` (German, 146 entries)
+- `embed/kurz-en.json` (English, 56 entries)
+
+They are served by GitHub Pages with `Access-Control-Allow-Origin: *`, so any embedding site can use them directly, e.g.:
+
+```html
+<script src="https://awesome-long-covid-mecfs.github.io/awesome-long-covid-mecfs/embed/embed.js"
+        data-target="#awesome-list"
+        data-lang="de"
+        data-kurz-url="https://awesome-long-covid-mecfs.github.io/awesome-long-covid-mecfs/embed/kurz-de.json"
+        data-kurz-format="json"
+        data-text-toggle="true"
+        defer></script>
+```
+
+Use `kurz-en.json` with `data-lang="en"`. The files are generated from the source CSVs in the ME/CFS und PAIVS Hilfe e.V. repo (`links-kurz.csv` / `links-kurz-en.csv`, only `von-hand` rows) via `build_kurz_json.py --awesome-dir`. Entries without a manual short text fall back to the automatic first-sentence extraction.
+
 ## Loading performance & freshness
 
 - Default source `raw.githubusercontent.com`: `Access-Control-Allow-Origin: *`, HTTP cache `max-age=300`, ETag and gzip (`links-de.md`: 71 KB → ~24 KB transferred).
