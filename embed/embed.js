@@ -1089,7 +1089,7 @@
       var code = state.lang.split('-')[0].toLowerCase();
       var known = languageEntries().map(function (e) { return e.code; });
       if (known.indexOf(code) < 0) return UPSTREAM_SITE;
-      return code === 'en' ? UPSTREAM_SITE : (UPSTREAM_SITE + 'links-' + code + '.html');
+      return UPSTREAM_SITE + 'links-' + code + '.html';
     }
 
     function openAnchor(id, scroll) {

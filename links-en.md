@@ -2,7 +2,7 @@
 title: 🇬🇧 Links (EN)
 description: Curated links and resources on Long COVID, ME/CFS, POTS, MCAS, hEDS, fibromyalgia, SIBO, dysautonomia and other post-viral conditions, with a focus on fatigue, PEM and symptom management.
 layout: default
-permalink: /
+permalink: /links-en.html
 nav_order: 1
 locale: en-GB
 lang: en

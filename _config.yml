@@ -14,7 +14,7 @@ plugins:
   - jekyll-sitemap
 
 # Die GitHub-README bleibt nur auf github.com sichtbar; die Website nutzt
-# links-en.md als Startseite (siehe dortiges permalink: /).
+# index.html als Sprach-Weiche auf / und links-en.md unter /links-en.html.
 exclude:
   - README.md
   - embed/tests

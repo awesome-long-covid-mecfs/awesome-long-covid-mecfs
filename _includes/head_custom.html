@@ -1,6 +1,29 @@
 {% comment %}Bei neuer Sprache: weitere hreflang-Zeile ergaenzen (siehe AGENTS.md Abschnitt 6).{% endcomment %}
-{% if page.path contains 'links-' %}
-  <link rel="alternate" hreflang="en" href="https://awesome-long-covid-mecfs.github.io/awesome-long-covid-mecfs/" />
+{% if page.path == 'index.html' or page.path contains 'links-' %}
+  <link rel="alternate" hreflang="en" href="https://awesome-long-covid-mecfs.github.io/awesome-long-covid-mecfs/links-en.html" />
   <link rel="alternate" hreflang="de" href="https://awesome-long-covid-mecfs.github.io/awesome-long-covid-mecfs/links-de.html" />
   <link rel="alternate" hreflang="x-default" href="https://awesome-long-covid-mecfs.github.io/awesome-long-covid-mecfs/" />
+{% endif %}
+{% if page.path == 'index.html' %}
+<script>
+(function () {
+  var en = '{{ '/links-en.html' | relative_url }}';
+  var de = '{{ '/links-de.html' | relative_url }}';
+  var saved = null;
+  try { saved = localStorage.getItem('awesome-list-lang'); } catch (e) { /* privater Modus */ }
+  var target = en;
+  if (saved === 'de' || saved === 'en') {
+    target = saved === 'de' ? de : en;
+  } else {
+    var prefs = [];
+    try { prefs = navigator.languages || [navigator.language || '']; } catch (e) { /* Fallback */ }
+    for (var i = 0; i < prefs.length; i++) {
+      var p = String(prefs[i] || '').toLowerCase();
+      if (/^de([-_]|$)/.test(p)) { target = de; break; }
+      if (/^en([-_]|$)/.test(p)) { target = en; break; }
+    }
+  }
+  location.replace(target);
+})();
+</script>
 {% endif %}

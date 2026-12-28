@@ -81,8 +81,8 @@ for path in FILES:
         ISSUES.append(f"{rel}: Frontmatter nicht geschlossen")
     elif rel.endswith("links-en.md"):
         frontmatter = "\n".join(lines[1:frontmatter_end])
-        if not re.search(r"^permalink:\s*['\"]?/['\"]?\s*$", frontmatter, re.M):
-            ISSUES.append(f"{rel}: 'permalink: /' fehlt – Startseite nicht erreichbar")
+        if not re.search(r"^permalink:\s*['\"]?/links-en\.html['\"]?\s*$", frontmatter, re.M):
+            ISSUES.append(f"{rel}: 'permalink: /links-en.html' fehlt – englische Liste nicht erreichbar")
     previous = git_show(rel)
     if previous is not None and before_contents(previous) != before_contents(text):
         ISSUES.append(

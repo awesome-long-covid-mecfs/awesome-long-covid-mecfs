@@ -24,11 +24,27 @@
     }
   }
 
-  if (typeof window.jtd !== 'undefined' && typeof window.jtd.onReady === 'function') {
-    window.jtd.onReady(openExternalLinksInNewTab);
-  } else if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', openExternalLinksInNewTab);
-  } else {
+  /** Explizite Sprachwahl merken, damit die Root-Weiche / sie spaeter respektiert. */
+  function rememberLanguageChoice() {
+    var links = document.querySelectorAll('a[href$="links-de.html"], a[href$="links-en.html"]');
+    for (var i = 0; i < links.length; i++) {
+      links[i].addEventListener('click', function () {
+        var lang = /links-de\.html$/.test(this.getAttribute('href') || '') ? 'de' : 'en';
+        try { window.localStorage.setItem('awesome-list-lang', lang); } catch (e) { /* privater Modus */ }
+      });
+    }
+  }
+
+  function init() {
     openExternalLinksInNewTab();
+    rememberLanguageChoice();
+  }
+
+  if (typeof window.jtd !== 'undefined' && typeof window.jtd.onReady === 'function') {
+    window.jtd.onReady(init);
+  } else if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
   }
 })();

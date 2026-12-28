@@ -248,8 +248,8 @@ async function main() {
     assert.equal(zz.langbar, 2);
     await evalJS(`document.getElementById('zz-test')._inst.destroy(); document.getElementById('zz-test').remove();`);
 
-    // Review #1: Fehler-Fallback-Link (en -> Root, de-DE -> links-de.html)
-    for (const [lang, expected] of [['en', 'https://awesome-long-covid-mecfs.github.io/awesome-long-covid-mecfs/'], ['de-DE', 'https://awesome-long-covid-mecfs.github.io/awesome-long-covid-mecfs/links-de.html']]) {
+    // Review #1: Fehler-Fallback-Link (en -> links-en.html, de-DE -> links-de.html)
+    for (const [lang, expected] of [['en', 'https://awesome-long-covid-mecfs.github.io/awesome-long-covid-mecfs/links-en.html'], ['de-DE', 'https://awesome-long-covid-mecfs.github.io/awesome-long-covid-mecfs/links-de.html']]) {
       await evalJS(`(()=>{
         const s=document.createElement('script');
         s.setAttribute('data-lang','${lang}'); s.setAttribute('data-source','http://127.0.0.1:1/nope');
