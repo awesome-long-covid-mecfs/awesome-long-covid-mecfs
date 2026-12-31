@@ -467,6 +467,8 @@ Die englische Liste enthält Einträge zu SIBO: **[SIBO (EN)](links-en.md#sibo)*
 - **[Handreichung für die Begutachtung von ME/CFS-Betroffenen (Selbsthilfe Freiburg)](https://mecfs-freiburg.de/documents/Handreichung%20f%C3%BCr%20die%20Begutachtung%20von%20MECFS-Betroffenen%20-%20MECFS-Selbsthilfe%20Freiburg%20Stand%20Nov%2024.pdf)** — Vierseitiges PDF zur Vorbereitung auf Gutachtertermine mit Entlastungsmöglichkeiten, Hinweisen zur verzögerten Belastungsreaktion und zur Erhebung schlechter Tage. 🤝 [Self-help]
 - **[Sulaya](https://sulaya.de/)** — Web-App, die aus Alltagsschilderungen von Menschen mit Long COVID, ME/CFS oder POTS Texte in der Sprache der Versorgungsämter für den GdB-Antrag formuliert; mit Befund-Upload, PDF für 12 Lebensbereiche und amtlichem Formular für Niedersachsen, während der geschlossenen Beta kostenlos; die App betont, Formulierungshilfe und keine Rechtsberatung zu sein. 🧰 [Tool] 💰 [Commercial]
 
+- **[GdB-Antrag: Formulare und Adressen aller Bundesländer (besser leben SERVICE)](https://www.besser-leben-service.de/formulare/gdb-antrag-formulare-und-adressen/)** — Übersicht mit Formularen und den Anschriften der Versorgungsämter aller Bundesländer für den Antrag auf Feststellung eines Grad der Behinderung (GdB). 🧰 [Tool] 🗂️ [Collection]
+
 ### Teilhabe & Assistenz
 
 - **[Berufliche Teilhabe bei Long COVID (REHADAT-Wissen)](https://www.rehadat-wissen.de/ausgaben/12-long-covid/)** — Online-Broschüre des BMAS-förderten REHADAT zu Arbeitsplatzanpassungen, Wiedereingliederung und Förderleistungen bei Long COVID, mit Statements von Betroffenen; auch als [PDF bei der BIH](https://www.bih.de/fileadmin/user_upload/Bereich-INA/Downloads/rehadat_wissen_ausgabe12_long_covid.pdf) verfügbar. 🏛️ [Authority]
