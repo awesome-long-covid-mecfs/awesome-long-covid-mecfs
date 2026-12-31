@@ -244,6 +244,8 @@ Weitere Links in anderen Sprachen: 🇬🇧 [English](links-en.md) · 🇩🇪 *
 
 - **[Moldmaus](https://moldmaus.blogspot.com/)** — Selbsthilfeplattform einer Betroffenen zu Schimmel und Feuchtigkeit im Wohnraum, die Schimmelbelastung auch als möglichen Auslöser oder Verstärker von Beschwerden wie MCAS, Histaminintoleranz und ME/CFS thematisiert; mit Artikelübersichten zu Messungen (u. a. ERMI), Sanierung und Umzug, dazu eigenes Buch, Produktempfehlungen, Rabatt-Codes und kostenpflichtige Beratungsangebote. 🤝 [Self-help] 💰 [Commercial]
 
+- **[MCAS-FAQ (MVZ für Interdisziplinäre Medizin)](https://klimas.de/fachbereiche/mcasfaq/)** — Ausführliche deutschsprachige FAQ der MCAS-Sprechstunde des MVZ für Interdisziplinäre Medizin zu Grundlagen, Diagnostik, Begleiterkrankungen wie ME/CFS und Long COVID, Therapie, Ernährung sowie besonderen Situationen wie Eingriffen und Impfungen, mit Literaturverzeichnis und dem Hinweis, dass sie keine individuelle medizinische Beratung ersetzt. 📖 [Professional literature] 💰 [Commercial]
+
 ### MCS
 
 - **[Handbuch „Entgiften Sie Ihren Haushalt“ (NonHazCity)](https://www.giftfreie-stadt.de/wp-content/uploads/2023/04/Handbuch.pdf)** — 40-seitiges Handbuch des Interreg-Projekts NonHazCity mit einer raumweisen Übersicht zu Schadstoffen im Haushalt, Hinweisen zu Gefahrensymbolen und Siegeln, Rezepten für Reinigungsmittel und einer kurzen Checkliste; als PDF. 🧰 [Tool] 🗂️ [Collection]
