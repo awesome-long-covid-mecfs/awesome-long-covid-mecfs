@@ -340,6 +340,8 @@ Die englische Liste enthält Einträge zu SIBO: **[SIBO (EN)](links-en.md#sibo)*
 
 - **[Tanjas Pacing Blog](https://pacing-mecfs.de/)** — Persönlicher Blog einer Betroffenen zu ME/CFS mit Beiträgen aus dem Alltag sowie zu Pacing, PEM, Crash und Versorgung, darunter der kostenlos herunterladbare [Spickzettel für überfordernde Momente (Word-Dokument)](https://pacing-mecfs.de/content/files/2026/12/Spickzettel-f--r---berfordernde-Momente-1.docx). 💬 [Patient story] 🗂️ [Collection]
 
+- **[wenn’s geht](https://www.wennsgeht.de/)** — Privates, werbefreies Projekt einer an ME/CFS erkrankten Person, das Erwachsene mit ME/CFS, Long COVID oder Post-Vac nach Anmeldung wöchentlich für Schreiben oder ein Treffen in der Nähe vermittelt, ohne Profilbrowsen und mit Pausenmodus. 🤝 [Self-help]
+
 #### Patientengeschichten
 
 - **[Leben mit ME/CFS](https://www.lebenmitmecfs.de/)** — Persönlicher Blog einer Betroffenen mit fortlaufend erscheinenden Erfahrungsberichten und Alltagstipps zu ME/CFS, Pacing und Energiehaushalt. 💬 [Patient story]
