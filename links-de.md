@@ -483,6 +483,8 @@ Die englische Liste enthält Einträge zu SIBO: **[SIBO (EN)](links-en.md#sibo)*
 
 - **[Beratungsdatenbank Pflege (Stiftung ZQP)](https://www.zqp.de/beratung-pflege/)** — Kostenlose, werbefreie Datenbank der Stiftung ZQP zur Suche nach Beratungsstellen in Deutschland, darunter Pflegestützpunkte, Wohlfahrtsverbände und von den Pflegekassen anerkannte Stellen; die Beratung kann auch bei der Antragstellung auf Pflege unterstützen, das ZQP selbst berät nicht. 🗂️ [Collection]
 
+- **[Pflegegradrechner (Verbraucherzentrale)](https://www.verbraucherzentrale.de/pflegegradrechner-lohnt-sich-ein-pflegeantrag-oder-ein-widerspruch-93979)** — Kostenloser Online-Rechner der Verbraucherzentralen zur Selbsteinschätzung des Pflegegrads nach den Begutachtungsrichtlinien und zum Vergleich mit einem vorhandenen Pflegegutachten zur Vorbereitung eines Widerspruchs; ersetzt keine Rechtsberatung. 🧰 [Tool]
+
 ### Erwerbsminderungsrente
 
 - **[EM-Rente bei ME/CFS: Gutachten und Reha (Fasynation)](https://www.fasynation.de/em-rente-gutachten-me-cfs/)** — Beitrag von Fasynation zum Weg von Krankengeld über Reha und Rentenantrag bis Gutachten und Widerspruch, ergänzt um die Perspektive eines erfahrenen Gutachters. 🤝 [Self-help] 💬 [Patient story]
